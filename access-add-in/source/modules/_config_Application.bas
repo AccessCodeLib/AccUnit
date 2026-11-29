@@ -11,6 +11,7 @@
 '  <use>base/ApplicationHandler_AppFile.cls</use>
 '  <use>base/modErrorHandler.bas</use>
 '  <use>_codelib/addins/shared/AccUnitConfiguration.cls</use>
+'  <use>_codelib/addins/shared/AddInConfiguration.cls</use>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -28,6 +29,9 @@ Public Const ACCUNIT_TYPELIB_FILE As String = "AccUnit.tlb"
 Public Const ACCUNIT_DLL_FILE As String = "AccUnit.dll"
 
 Private Const APPLICATION_STARTFORMNAME As String = "AccUnitLoaderForm"
+
+' Run by the add-in installer in the installed add-in file (sets the AccUnit.tlb reference)
+Private Const ADDIN_PREPARE_PROCEDURE As String = "CheckAccUnitTypeLibFile"
 
 Private m_Extensions As Object 'ApplicationHandler_ExtensionCollection
 
@@ -109,6 +113,15 @@ End Sub
 '   End With
 '
 'End Sub
+
+' Sets the database property AddInPrepareProcedure manually (run with F5 in the VBE)
+Private Sub SetAddInPrepareProcedure()
+   With New AddInConfiguration
+      .LoadFromCurrentFile
+      .PrepareProcedure = ADDIN_PREPARE_PROCEDURE
+      .SaveToCurrentFile
+   End With
+End Sub
 
 Public Sub PrepareForVCS()
    If DaoTools.TableDefExists("ACLib_ConfigTable") Then
