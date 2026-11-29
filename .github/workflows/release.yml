@@ -137,6 +137,36 @@ jobs:
           $missingIds = @($expectedIds | Where-Object { $foundIds -notcontains $_ })
           if ($missingIds.Count -gt 0) { throw "Missing in usys_AppFiles: $($missingIds -join ', ')" }
 
+      - name: "Verify USysRegInfo"
+        shell: pwsh
+        run: |
+          # Without these entries the Access add-in manager cannot install the add-in
+          $expectedValues = [ordered]@{
+            'Expression' = '=StartApplication()'
+            'Library'    = '|ACCDIR\AccUnitLoader.accda'
+          }
+          $addInFile = Join-Path $env:OUT_DIR 'AccUnitLoader.accda'
+          $access = New-Object -ComObject Access.Application
+          try {
+            $db = $access.DBEngine.OpenDatabase($addInFile, $false, $true)
+            $rs = $db.OpenRecordset('SELECT Subkey, Type, ValName, Value FROM USysRegInfo')
+            $foundValues = @{}
+            while (-not $rs.EOF) {
+              Write-Host "$($rs.Fields.Item('Subkey').Value)  $($rs.Fields.Item('Type').Value)  $($rs.Fields.Item('ValName').Value)  $($rs.Fields.Item('Value').Value)"
+              $valName = [string]$rs.Fields.Item('ValName').Value
+              if ($valName) { $foundValues[$valName] = [string]$rs.Fields.Item('Value').Value }
+              $rs.MoveNext()
+            }
+            $rs.Close()
+            $db.Close()
+          }
+          finally {
+            $access.Quit()
+            [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($access)
+          }
+          $wrongEntries = @($expectedValues.Keys | Where-Object { $foundValues[$_] -ne $expectedValues[$_] })
+          if ($wrongEntries.Count -gt 0) { throw "Missing or wrong in USysRegInfo: $($wrongEntries -join ', ')" }
+
       - name: "Create add-in zip"
         id: zip
         shell: pwsh

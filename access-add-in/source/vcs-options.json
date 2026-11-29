@@ -60,7 +60,7 @@
         "Format": "Tab Delimited"
       },
       "USysRegInfo": {
-        "Format": "Tab Delimited"
+        "Format": "XML Format"
       },
       "USysRibbons": {
         "Format": "Tab Delimited"
