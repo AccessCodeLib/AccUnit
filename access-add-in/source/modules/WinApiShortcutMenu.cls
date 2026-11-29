@@ -14,15 +14,16 @@ Attribute VB_Description = "ShortcutMenu über Win-API"
 '
 ' ShortcutMenu via Win API
 '
+' Remarks:
+' +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+'| Adapted variant from API example by Jörg Ostendorp of AEK10
+' +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+'
 ' Author:
 '     Josef Poetzl
 '
-' @todo Clean up code and create doc
-'
 ' Remarks:
-'+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-' | Adapted variant from API example by Jörg Ostendorp of AEK10
-'+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+'     TODO: Clean up code and create doc
 '
 '---------------------------------------------------------------------------------------
 
@@ -32,6 +33,7 @@ Attribute VB_Description = "ShortcutMenu über Win-API"
 '  <license>_codelib/license.bas</license>
 '  <use>api/winapi/WinApiLayoutTools.cls</use>
 '  <use>api/winapi/WinApiWindowTools.cls</use>
+'  <description>Shortcut (context) menu for Access forms and controls built with the WinAPI: add menu items, open the menu and return the selected item</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -39,11 +41,11 @@ Option Compare Text
 Option Explicit
 
 Private Type POINTAPI
-   x As Long
+   X As Long
    Y As Long
 End Type
 
-Private Type RECT
+Private Type Rect
    Left As Long
    Top As Long
    Right As Long
@@ -55,7 +57,7 @@ End Type
 Private m_Helper As LongPtr 'Auxiliary window handle
 
 Private Type APIMSG
-   hwnd As LongPtr
+   Hwnd As LongPtr
    Message As LongPtr
    wParam As Long
    lParam As Long
@@ -71,7 +73,7 @@ Private Declare PtrSafe Function CreateWindowEx _
       ByVal lpClassname As String, _
       ByVal lpWindowName As String, _
       ByVal dwStyle As Long, _
-      ByVal x As Long, _
+      ByVal X As Long, _
       ByVal Y As Long, _
       ByVal nWidth As Long, _
       ByVal nHeight As Long, _
@@ -97,10 +99,10 @@ Private Declare PtrSafe Function TrackPopupMenu _
       Lib "user32.dll" ( _
       ByVal hMenu As LongPtr, _
       ByVal wFlags As Long, _
-      ByVal x As Long, _
+      ByVal X As Long, _
       ByVal Y As Long, _
       ByVal nReserved As Long, _
-      ByVal hwnd As LongPtr, _
+      ByVal Hwnd As LongPtr, _
       lprc As Any _
       ) As LongPtr 'lprc As RECT
 
@@ -114,7 +116,7 @@ Private Declare PtrSafe Function GetMessage _
       Lib "user32.dll" _
       Alias "GetMessageA" ( _
       ByRef lpMsg As APIMSG, _
-      ByVal hwnd As LongPtr, _
+      ByVal Hwnd As LongPtr, _
       ByVal wMsgFilterMin As Long, _
       ByVal wMsgFilterMax As Long _
       ) As Long
@@ -130,8 +132,8 @@ Private Declare PtrSafe Function TranslateMessage _
 
 Private Declare PtrSafe Function GetWindowRect _
       Lib "user32.dll" ( _
-         ByVal hwnd As LongPtr, _
-         ByRef lpRect As RECT _
+         ByVal Hwnd As LongPtr, _
+         ByRef lpRect As Rect _
       ) As LongPtr
 
 Private Declare PtrSafe Function SetMenuDefaultItem _
@@ -146,7 +148,7 @@ Private Declare PtrSafe Function SetMenuDefaultItem _
 Private m_Helper As Long 'Auxiliary window handle
 
 Private Type APIMSG
-   hwnd As Long
+   Hwnd As Long
    Message As Long
    wParam As Long
    lParam As Long
@@ -162,7 +164,7 @@ Private Declare Function CreateWindowEx _
       ByVal lpClassname As String, _
       ByVal lpWindowName As String, _
       ByVal dwStyle As Long, _
-      ByVal x As Long, _
+      ByVal X As Long, _
       ByVal Y As Long, _
       ByVal nWidth As Long, _
       ByVal nHeight As Long, _
@@ -188,10 +190,10 @@ Private Declare Function TrackPopupMenu _
       Lib "user32.dll" ( _
       ByVal hMenu As Long, _
       ByVal wFlags As Long, _
-      ByVal x As Long, _
+      ByVal X As Long, _
       ByVal Y As Long, _
       ByVal nReserved As Long, _
-      ByVal hwnd As Long, _
+      ByVal Hwnd As Long, _
       lprc As Any _
       ) As Long 'lprc As RECT
 
@@ -205,7 +207,7 @@ Private Declare Function GetMessage _
       Lib "user32.dll" _
       Alias "GetMessageA" ( _
       ByRef lpMsg As APIMSG, _
-      ByVal hwnd As Long, _
+      ByVal Hwnd As Long, _
       ByVal wMsgFilterMin As Long, _
       ByVal wMsgFilterMax As Long _
       ) As Long
@@ -221,7 +223,7 @@ Private Declare Function TranslateMessage _
 
 Private Declare Function GetWindowRect _
       Lib "user32.dll" ( _
-         ByVal hwnd As Long, _
+         ByVal Hwnd As Long, _
          ByRef lpRect As RECT _
       ) As Long
 
@@ -337,13 +339,13 @@ Public Property Set MenuControl(ByRef MnuCtl As Access.Control)
 
    Select Case m_Section
       Case 0 'Detailbereich
-         lngSectionHwnd = WindowTools.GetDetailSection(ParentObj.hwnd)
+         lngSectionHwnd = WindowTools.GetDetailSection(ParentObj.Hwnd)
       Case 1 'Kopf
-         lngSectionHwnd = WindowTools.GetHeaderSection(ParentObj.hwnd)
+         lngSectionHwnd = WindowTools.GetHeaderSection(ParentObj.Hwnd)
       Case 2 ' Fuß
-         lngSectionHwnd = WindowTools.GetFooterSection(ParentObj.hwnd)
+         lngSectionHwnd = WindowTools.GetFooterSection(ParentObj.Hwnd)
       Case Else
-         lngSectionHwnd = WindowTools.GetDetailSection(ParentObj.hwnd)
+         lngSectionHwnd = WindowTools.GetDetailSection(ParentObj.Hwnd)
    End Select
    Set ParentObj = Nothing
 
@@ -385,6 +387,7 @@ End Property
 '     ItemText       - Menu item text
 '     ItemType       - Menu item type
 '     SubMenu        - Number of the assigned submenu
+'     DefaultItem    - (optional) True: menu item is the default item
 '
 '---------------------------------------------------------------------------------------
 Public Sub AddMenuItem(ByVal MenuItemNumber As Long, ByVal ItemText As String, _
@@ -409,37 +412,37 @@ End Sub
 ' Function: OpenMenu
 '---------------------------------------------------------------------------------------
 '
-' Öffnet das Popup-Menü
+' Opens the popup menu
 '
 ' Parameters:
 '     X - desired X position ... can be omitted if Control was specified
-'     X - desired Y-position ... can be omitted if Control was specified
+'     Y - desired Y position ... can be omitted if Control was specified
 '
 ' Returns:
 '     Long - Number of the selected menu item
 '
 '---------------------------------------------------------------------------------------
-Public Function OpenMenu(Optional ByVal x As Single = 0, Optional ByVal Y As Single = 0) As Long
+Public Function OpenMenu(Optional ByVal X As Single = 0, Optional ByVal Y As Single = 0) As Long
 
 #If VBA7 Then
    Dim MenuHwnd As LongPtr
    Dim TmpHwnd As LongPtr
-   Dim hwnd As LongPtr
+   Dim Hwnd As LongPtr
 #Else
    Dim MenuHwnd As Long
    Dim TmpHwnd As Long
-   Dim hwnd As Long
+   Dim Hwnd As Long
 #End If
 
    Dim Message As APIMSG
-   Dim RcHelper As RECT
+   Dim RcHelper As Rect
    Dim ButtonLeft As Long
    Dim ButtonTop As Long
    Dim XPos As Long
    Dim YPos As Long
 
    Dim ParentObj As Object
-   Dim AccFormRect As RECT
+   Dim AccFormRect As Rect
 
    'Otherwise, nothing is displayed when ENTER is pressed:
    DoEvents
@@ -477,12 +480,12 @@ Public Function OpenMenu(Optional ByVal x As Single = 0, Optional ByVal Y As Sin
    GetWindowRect m_Helper, RcHelper
 
    If m_MenuControl Is Nothing Then
-      GetWindowRect m_AccessForm.hwnd, AccFormRect
-      ButtonLeft = LayoutTools.GetPixelFromTwips(x) + AccFormRect.Left
+      GetWindowRect m_AccessForm.Hwnd, AccFormRect
+      ButtonLeft = LayoutTools.GetPixelFromTwips(X) + AccFormRect.Left
       ButtonTop = LayoutTools.GetPixelFromTwips(Y) + AccFormRect.Top
    Else
    '- Buttom relative to the section window
-      ButtonLeft = LayoutTools.GetPixelFromTwips(m_MenuControl.Left) + LayoutTools.GetPixelFromTwips(x)
+      ButtonLeft = LayoutTools.GetPixelFromTwips(m_MenuControl.Left) + LayoutTools.GetPixelFromTwips(X)
       ButtonTop = LayoutTools.GetPixelFromTwips(m_MenuControl.Top) + LayoutTools.GetPixelFromTwips(Y)
    End If
    '- calc with each other
@@ -501,20 +504,20 @@ Public Function OpenMenu(Optional ByVal x As Single = 0, Optional ByVal Y As Sin
    End If
 
    TrackPopupMenu MenuHwnd, TPM_BOTTOMALIGN, XPos, YPos, _
-               ByVal 0&, ParentObj.hwnd, ByVal 0&
+               ByVal 0&, ParentObj.Hwnd, ByVal 0&
 
    'Message-Loop (Attention: for normal forms Application.hWndAccessApp, for POPUPS Form.Hwnd)
 
    If m_AccessForm.PopUp = True Then
-      hwnd = m_AccessForm.hwnd
+      Hwnd = m_AccessForm.Hwnd
    Else
-      hwnd = Application.hWndAccessApp
+      Hwnd = Application.hWndAccessApp
    End If
 
    Dim RepeatGetMessage As Boolean
    Do ' Security sleep in case there are problems with windows message. (WM_MOUSELEAVE]
       RepeatGetMessage = False
-      GetMessage Message, hwnd, ByVal 0&, ByVal 0&
+      GetMessage Message, Hwnd, ByVal 0&, ByVal 0&
       TranslateMessage Message
       DispatchMessage Message
 
@@ -522,7 +525,7 @@ Public Function OpenMenu(Optional ByVal x As Single = 0, Optional ByVal Y As Sin
       If Message.Message = WM_COMMAND Then
          OpenMenu = Message.wParam
       ElseIf Message.Message = WM_MOUSELEAVE Then
-        ' RepeatGetMessage = True
+         RepeatGetMessage = True
       Else
          OpenMenu = 0
       End If

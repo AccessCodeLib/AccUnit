@@ -116,7 +116,6 @@ Begin Form
                     Width =0
                     Height =0
                     Name ="sysFirst"
-
                 End
                 Begin TextBox
                     OverlapFlags =85
@@ -132,7 +131,6 @@ Begin Form
                     BottomPadding =150
                     HorizontalAnchor =2
                     ShowDatePicker =0
-
                     ColumnStart =1
                     ColumnEnd =1
                     LayoutGroup =1
@@ -173,7 +171,6 @@ Begin Form
                     BottomPadding =150
                     HorizontalAnchor =2
                     ShowDatePicker =0
-
                     RowStart =1
                     RowEnd =1
                     ColumnStart =1
@@ -223,7 +220,6 @@ Begin Form
                     GroupTable =2
                     BottomPadding =150
                     HorizontalAnchor =2
-
                     RowStart =2
                     RowEnd =2
                     ColumnStart =1
@@ -268,7 +264,6 @@ Begin Form
                     BottomPadding =150
                     HorizontalAnchor =2
                     ShowDatePicker =0
-
                     RowStart =3
                     RowEnd =3
                     ColumnStart =1
@@ -317,7 +312,6 @@ Begin Form
                     HorizontalAnchor =2
                     VerticalAnchor =2
                     ShowDatePicker =0
-
                     RowStart =4
                     RowEnd =4
                     ColumnStart =1
@@ -359,7 +353,6 @@ Begin Form
                     Caption ="Save"
                     OnClick ="[Event Procedure]"
                     VerticalAnchor =1
-
                 End
                 Begin CommandButton
                     Cancel = NotDefault
@@ -372,7 +365,6 @@ Begin Form
                     Caption ="Cancel"
                     OnClick ="[Event Procedure]"
                     VerticalAnchor =1
-
                 End
             End
         End

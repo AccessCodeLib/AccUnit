@@ -22,6 +22,8 @@ Attribute VB_Exposed = False
 '<codelib>
 '  <file>api/winapi/WinApiShellTools.cls</file>
 '  <license>_codelib/license.bas</license>
+'  <example>_examples/api/winapi/WinApiShellTools_Example.bas</example>
+'  <description>Opens files and URLs with the associated application (ShellExecute), runs programs as administrator, opens a new mail (mailto), starts a program and waits until it ends; class version of modWinAPI.bas</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -67,14 +69,14 @@ Private Const WAIT_TIMEOUT As Long = &H102&
 #If VBA7 Then
 
 Private Declare PtrSafe Function ShellExecuteA Lib "shell32.dll" ( _
-   ByVal hwnd As LongPtr, _
+   ByVal Hwnd As Long, _
    ByVal lOperation As String, _
    ByVal lpFile As String, _
    ByVal lpParameters As String, _
    ByVal lpDirectory As String, _
    ByVal nShowCmd As Long) As Long
 
-Private Declare PtrSafe Function GetDesktopWindow Lib "user32" () As LongPtr
+Private Declare PtrSafe Function GetDesktopWindow Lib "user32" () As Long
 
 Private Declare PtrSafe Function GetSystemDirectory Lib "kernel32" Alias "GetSystemDirectoryA" ( _
    ByVal lpBuffer As String, _
@@ -96,7 +98,7 @@ Private Declare PtrSafe Sub Sleep Lib "kernel32" (ByVal DwMilliseconds As Long)
 #Else
 
 Private Declare Function ShellExecuteA Lib "shell32.dll" ( _
-   ByVal hwnd As Long, _
+   ByVal Hwnd As Long, _
    ByVal lOperation As String, _
    ByVal lpFile As String, _
    ByVal lpParameters As String, _
@@ -129,7 +131,7 @@ Private Declare Sub Sleep Lib "kernel32" (ByVal DwMilliseconds As Long)
 '---------------------------------------------------------------------------------------
 
 '---------------------------------------------------------------------------------------
-' Function: ShellExecuteOpenFile
+' Function: Execute
 '---------------------------------------------------------------------------------------
 '
 ' Open file with ShellExecute
@@ -149,7 +151,7 @@ Public Function Execute(ByVal FilePath As String, _
 
    Dim Ret As Long
    Dim Directory As String
-   Dim DeskWin As LongPtr
+   Dim DeskWin As Long
 
    If Len(FilePath) = 0 Then
       Execute = False
@@ -246,7 +248,7 @@ End Function
 ' Function: LaunchAppSynchronous
 '---------------------------------------------------------------------------------------
 '
-' Anwnedung Synchron ausführen
+' Run application synchronously
 '
 ' Parameters:
 '     ExecutablePathAndName   - Executable file
@@ -257,7 +259,7 @@ End Function
 '     Boolean
 '
 ' Remarks:
-'     Code hält so lange an, bis die gestartete Anwendung beendet wurde.
+'     Code execution waits until the started application has been closed.
 '
 '---------------------------------------------------------------------------------------
 Public Function LaunchAppSynchronous(ByVal ExecutablePathAndName As String, _
