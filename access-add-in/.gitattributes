@@ -1,0 +1,13 @@
+# Ensure CRLF for msaccess-vcs source files, also in GitHub archive downloads
+# (actions/checkout without git). Tab delimited table data is read line by line
+# with CRLF as separator, LF-only files are imported as empty tables.
+source/**/*.txt    text eol=crlf
+source/**/*.bas    text eol=crlf
+source/**/*.cls    text eol=crlf
+source/**/*.xml    text eol=crlf
+source/**/*.json   text eol=crlf
+source/**/*.sql    text eol=crlf
+source/**/*.form   text eol=crlf
+source/**/*.report text eol=crlf
+source/**/*.qdef   text eol=crlf
+source/**/*.macro  text eol=crlf

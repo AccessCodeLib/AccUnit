@@ -1,0 +1,31 @@
+﻿<?xml version="1.0"?>
+<dataroot xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <USysRegInfo>
+    <Subkey>HKEY_CURRENT_ACCESS_PROFILE\Menu Add-Ins\ACLib AccUnit Loader</Subkey>
+    <Type>0</Type>
+  </USysRegInfo>
+  <USysRegInfo>
+    <Subkey>HKEY_CURRENT_ACCESS_PROFILE\Menu Add-Ins\ACLib AccUnit Loader</Subkey>
+    <Type>1</Type>
+    <ValName>Expression</ValName>
+    <Value>=StartApplication()</Value>
+  </USysRegInfo>
+  <USysRegInfo>
+    <Subkey>HKEY_CURRENT_ACCESS_PROFILE\Menu Add-Ins\ACLib AccUnit Loader</Subkey>
+    <Type>1</Type>
+    <ValName>Library</ValName>
+    <Value>|ACCDIR\AccUnitLoader.accda</Value>
+  </USysRegInfo>
+  <USysRegInfo>
+    <Subkey>HKEY_CURRENT_ACCESS_PROFILE\Menu Add-Ins\ACLib AccUnit Loader</Subkey>
+    <Type>4</Type>
+    <ValName>BitmapID</ValName>
+    <Value>339</Value>
+  </USysRegInfo>
+  <USysRegInfo>
+    <Subkey>HKEY_CURRENT_ACCESS_PROFILE\Menu Add-Ins\ACLib AccUnit Loader</Subkey>
+    <Type>4</Type>
+    <ValName>Version</ValName>
+    <Value>1</Value>
+  </USysRegInfo>
+</dataroot>
