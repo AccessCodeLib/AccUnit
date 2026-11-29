@@ -8,17 +8,23 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 '---------------------------------------------------------------------------------------
-' Class Module: NetComDomain
+' Class: com.NetComDomain
 '---------------------------------------------------------------------------------------
-'/**
-' \author       Josef Poetzl
-' \brief        Start .NET COM dll without registration (hosts the .NET Framework 4 CLR)
-' \ingroup COM
-'**/
+'
+' Use a .NET COM dll without registration (hosts the .NET Framework 4 CLR)
+'
+' Author:
+'     Josef Poetzl
+'
+'---------------------------------------------------------------------------------------
+
 '---------------------------------------------------------------------------------------
 '<codelib>
-'  <file>COM/NetComDomain.cls</file>
+'  <file>com/NetComDomain.cls</file>
 '  <license>_codelib/license.bas</license>
+'  <test>_test/com/NetComDomainTests.cls</test>
+'  <example>_examples/com/NetComDomain_Example_ShowWinForm_Minimal.bas</example>
+'  <description>Creates objects from a .NET COM library without registration (hosts the .NET 4 CLR, no references needed)</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 Option Compare Text
@@ -80,17 +86,17 @@ Private m_DefaultNameSpace As String
 '---------------------------------------------------------------------------------------
 ' Function: CreateObject
 '---------------------------------------------------------------------------------------
-'/**
-' <summary>
+'
 ' Creates a new instance of a class from a .NET COM dll
-' </summary>
-' <param name="ClassIdentifier">Name of the class without namespace</param>
-' <param name="DefaultNameSpace">Namespace of the class</param>
-' <param name="LibraryFile">Absolute path of the .NET COM dll</param>
-' <returns>Object</returns>
-' <remarks>
-' </remarks>
-'**/
+'
+' Parameters:
+'     ClassIdentifier  - Name of the class without namespace
+'     DefaultNameSpace - Namespace containing the class
+'     LibraryFile      - Absolute path of the .NET COM dll
+'
+' Returns:
+'     Object
+'
 '---------------------------------------------------------------------------------------
 Public Function CreateObject(ByVal ClassIdentifier As String, _
                     Optional ByVal DefaultNameSpace As String = vbNullString, _
@@ -223,6 +229,8 @@ Private Sub ReleaseComPointer(ByRef Pointer As LongPtr)
 End Sub
 
 ' Wraps an IUnknown pointer into an Object variable. The caller still owns its own reference.
+' Unknown must be declared As Object: As stdole.IUnknown makes the Set below call
+' QueryInterface(IDispatch), which the default AppDomain rejects (error 13, type mismatch).
 Private Function ObjectFromPointer(ByVal Pointer As LongPtr) As Object
 
    Dim Unknown As Object

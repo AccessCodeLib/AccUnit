@@ -187,12 +187,13 @@ End Sub
 ' Loads all AccUnit library files from SourceFolder into usys_AppFiles.
 ' Used by the release build (msaccess-vcs-build app-config), so the folder is checked
 ' completely before the table is changed.
+' A relative SourceFolder is resolved against the folder of this add-in file.
 Public Sub ImportAccUnitFilesFromFolder(ByVal SourceFolder As String)
 
    Dim FolderPath As String
    Dim AccFileName As Variant
 
-   FolderPath = FolderPathWithBackslash(SourceFolder)
+   FolderPath = FolderPathWithBackslash(FullPathFromAddInFolder(SourceFolder))
    CheckAccUnitFilesExist FolderPath
 
    For Each AccFileName In AccUnitFileNames
@@ -202,8 +203,10 @@ Public Sub ImportAccUnitFilesFromFolder(ByVal SourceFolder As String)
 End Sub
 
 ' Loads the application icon shown in the add-in form into usys_AppFiles.
+' A relative IconFilePath is resolved against the folder of this add-in file.
 Public Sub ImportAppIconFile(ByVal IconFilePath As String)
 
+   IconFilePath = FullPathFromAddInFolder(IconFilePath)
    If Not FileTools.FileExists(IconFilePath) Then
       Err.Raise ERR_ACCUNIT_FILE_MISSING, "ImportAppIconFile", "Icon file not found: " & IconFilePath
    End If
@@ -242,6 +245,12 @@ Private Sub SaveAppFileOrRaise(ByVal FileID As String, ByVal FilePath As String,
    End If
 
 End Sub
+
+Private Function FullPathFromAddInFolder(ByVal Path As String) As String
+
+   FullPathFromAddInFolder = FileTools.GetFullPathFromRelativPath(Path, Application.CodeProject.Path)
+
+End Function
 
 Private Function FolderPathWithBackslash(ByVal FolderPath As String) As String
 

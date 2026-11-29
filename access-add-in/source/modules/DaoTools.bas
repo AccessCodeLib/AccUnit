@@ -17,26 +17,26 @@ Attribute VB_Description = "Hilfsfunktionen für den Umgang mit DAO"
 '  <license>_codelib/license.bas</license>
 '  <ref><name>DAO</name><major>5</major><minor>0</minor><guid>{00025E01-0000-0000-C000-000000000046}</guid></ref>
 '  <test>_test/data/dao/DaoToolsTests.cls</test>
+'  <description>DAO helper functions: check whether a table or query exists</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
-Option Compare Text
+Option Compare Database
 Option Explicit
-Option Private Module
 
 '---------------------------------------------------------------------------------------
 ' Function: TableDefExists
 '---------------------------------------------------------------------------------------
-'/**
-' <summary>
-' Prüft ob eine Tabelle (TableDef) vorhanden ist
-' </summary>
-' <param name="TableDefName">Name der Tabelle</param>
-' <param name="dbs">DAO.Database-Referenz (falls keine angegeben wurde, wird CodeDb verwendet)</param>
-' <returns>Boolean</returns>
-' <remarks>
-' </remarks>
-'**/
+'
+' Checks whether a table (TableDef) exists
+'
+' Parameters:
+'     TableDefName - Name of the table
+'     DbRef        - DAO.Database reference (if not specified, CodeDb is used)
+'
+' Returns:
+'     Boolean
+'
 '---------------------------------------------------------------------------------------
 Public Function TableDefExists(ByVal TableDefName As String, _
                       Optional ByVal DbRef As DAO.Database = Nothing) As Boolean
@@ -50,16 +50,16 @@ End Function
 '---------------------------------------------------------------------------------------
 ' Function: QueryDefExists
 '---------------------------------------------------------------------------------------
-'/**
-' <summary>
-' Prüft ob eine Abfrage (QueryDef) vorhanden ist
-' </summary>
-' <param name="QueryDefName">Name der Abfrage</param>
-' <param name="dbs">DAO.Database-Referenz (falls keine angegeben wurde, wird CodeDb verwendet)</param>
-' <returns>Boolean</returns>
-' <remarks>
-' </remarks>
-'**/
+'
+' Checks whether a query (QueryDef) exists
+'
+' Parameters:
+'     QueryDefName - Name of the query
+'     DbRef        - DAO.Database reference (if not specified, CodeDb is used)
+'
+' Returns:
+'     Boolean
+'
 '---------------------------------------------------------------------------------------
 Public Function QueryDefExists(ByVal QueryDefName As String, _
                       Optional ByVal DbRef As DAO.Database = Nothing) As Boolean

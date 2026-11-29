@@ -102,13 +102,13 @@ Begin Form
             GridlineShade =65.0
         End
         Begin Section
-            Height =5160
+            Height =5220
             Name ="Detail"
             Begin
                 Begin CommandButton
                     TabStop = NotDefault
                     OverlapFlags =85
-                    Left =9900
+                    Left =9840
                     Top =120
                     Width =600
                     Height =480
@@ -161,7 +161,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     ColumnStart =6
                     ColumnEnd =6
                     LayoutGroup =1
@@ -192,7 +191,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     ColumnStart =2
                     ColumnEnd =5
                     LayoutGroup =1
@@ -232,7 +230,6 @@ Begin Form
                     Width =0
                     Height =0
                     Name ="sysFirst"
-
                 End
                 Begin CommandButton
                     Transparent = NotDefault
@@ -245,14 +242,13 @@ Begin Form
                     Name ="cmdClose"
                     Caption ="Schließen"
                     OnClick ="[Event Procedure]"
-
                 End
                 Begin CommandButton
                     TabStop = NotDefault
                     OverlapFlags =85
                     Left =2760
                     Top =1380
-                    Width =4920
+                    Width =4980
                     Height =420
                     TabIndex =5
                     Name ="cmdSetAccUnitTlbReferenz"
@@ -264,7 +260,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =2
                     RowEnd =2
@@ -281,7 +276,7 @@ Begin Form
                     OverlapFlags =85
                     Left =2760
                     Top =1980
-                    Width =4920
+                    Width =4980
                     Height =420
                     TabIndex =6
                     Name ="cmdRemoveAccUnitTlbReferenz"
@@ -294,7 +289,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =3
                     RowEnd =3
@@ -312,7 +306,7 @@ Begin Form
                     OverlapFlags =85
                     Left =2760
                     Top =780
-                    Width =4920
+                    Width =4980
                     Height =420
                     TabIndex =4
                     Name ="cmdExportAccUnitFiles"
@@ -324,7 +318,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =1
                     RowEnd =1
@@ -358,7 +351,7 @@ Begin Form
                 Begin EmptyCell
                     Left =7800
                     Top =1380
-                    Width =2700
+                    Width =2640
                     Height =420
                     Name ="EmptyCell78"
                     GroupTable =2
@@ -411,7 +404,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =7
                     RowEnd =7
@@ -423,7 +415,7 @@ Begin Form
                     GroupTable =2
                 End
                 Begin EmptyCell
-                    Left =9900
+                    Left =9840
                     Top =780
                     Width =600
                     Height =420
@@ -442,7 +434,7 @@ Begin Form
                     GroupTable =2
                 End
                 Begin EmptyCell
-                    Left =9900
+                    Left =9840
                     Top =1980
                     Width =600
                     Height =420
@@ -463,7 +455,7 @@ Begin Form
                 Begin CommandButton
                     TabStop = NotDefault
                     OverlapFlags =85
-                    Left =9900
+                    Left =9840
                     Top =4560
                     Width =600
                     Height =480
@@ -478,7 +470,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =7
                     RowEnd =7
@@ -493,7 +484,7 @@ Begin Form
                 Begin CommandButton
                     TabStop = NotDefault
                     OverlapFlags =85
-                    Left =9900
+                    Left =9840
                     Top =3780
                     Width =600
                     Height =600
@@ -547,7 +538,6 @@ Begin Form
                         0x7272720f00000000727272067272728400000000000000007272728472727206 ,
                         0x0000000000000000
                     End
-
                     RowStart =6
                     RowEnd =6
                     ColumnStart =6
@@ -595,7 +585,7 @@ Begin Form
                     GroupTable =2
                 End
                 Begin EmptyCell
-                    Left =5280
+                    Left =5340
                     Top =4560
                     Width =2400
                     Height =480
@@ -664,7 +654,7 @@ Begin Form
                     OverlapFlags =85
                     Left =2760
                     Top =2580
-                    Width =4920
+                    Width =4980
                     Height =420
                     TabIndex =7
                     Name ="cmdInstallVbeAddIn"
@@ -677,7 +667,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =4
                     RowEnd =4
@@ -710,7 +699,7 @@ Begin Form
                     GroupTable =2
                 End
                 Begin EmptyCell
-                    Left =9900
+                    Left =9840
                     Top =2580
                     Width =600
                     Height =420
@@ -754,7 +743,7 @@ Begin Form
                     OverlapFlags =85
                     Left =2760
                     Top =3180
-                    Width =4920
+                    Width =4980
                     Height =420
                     TabIndex =8
                     Name ="cmdLoadVbeAddIn"
@@ -767,7 +756,6 @@ Begin Form
                     GridlineWidthTop =0
                     GridlineWidthRight =0
                     GridlineWidthBottom =0
-
                     PictureCaptionArrangement =5
                     RowStart =5
                     RowEnd =5
@@ -801,7 +789,7 @@ Begin Form
                     GroupTable =2
                 End
                 Begin EmptyCell
-                    Left =9900
+                    Left =9840
                     Top =3180
                     Width =600
                     Height =420
