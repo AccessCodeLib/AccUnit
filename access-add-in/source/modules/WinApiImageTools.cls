@@ -22,10 +22,11 @@ Attribute VB_Exposed = False
 '<codelib>
 '  <file>api/winapi/WinApiImageTools.cls</file>
 '  <license>_codelib/license.bas</license>
+'  <description>Sets the window icon of an Access form from an icon file; class version of SetFormIconFromFile in modWinAPI.bas</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
-Option Compare Text
+Option Compare Database
 Option Explicit
 
 Private Const WM_MSG_SETICON As Long = &H80
@@ -37,7 +38,7 @@ Private Const LR_LOADFROMFILE As Long = &H10
 #If VBA7 Then
 
 Private Declare PtrSafe Function SendMessage Lib "user32" Alias "SendMessageA" ( _
-   ByVal hwnd As Long, _
+   ByVal Hwnd As Long, _
    ByVal wMsg As Long, _
    ByVal wParam As Long, _
    lParam As Any) As Long
@@ -53,7 +54,7 @@ Private Declare PtrSafe Function LoadImage Lib "user32" Alias "LoadImageA" ( _
 #Else
 
 Private Declare Function SendMessage Lib "user32" Alias "SendMessageA" ( _
-   ByVal hwnd As Long, _
+   ByVal Hwnd As Long, _
    ByVal wMsg As Long, _
    ByVal wParam As Long, _
    lParam As Any) As Long
@@ -72,7 +73,7 @@ Private Declare Function LoadImage Lib "user32" Alias "LoadImageA" ( _
 ' Sub: SetFormIconFromFile
 '---------------------------------------------------------------------------------------
 '
-' Spezielles Icon für ein Formular einstellen
+' Set a special icon for a form
 '
 ' Parameters:
 '     FormRef        - Reference to the Access.Form
@@ -90,7 +91,7 @@ On Error Resume Next ' ... Error message would only interfere with this "unimpor
    ImageHandle = LoadImage(0, IconFilePath, IMAGE_ICON, _
                            ICONPIXELSIZE, ICONPIXELSIZE, LR_LOADFROMFILE)
    If ImageHandle <> 0 Then
-      SendMessage FormRef.hwnd, WM_MSG_SETICON, WM_PARAM_ICON_SMALL, ByVal ImageHandle
+      SendMessage FormRef.Hwnd, WM_MSG_SETICON, WM_PARAM_ICON_SMALL, ByVal ImageHandle
    End If
 
 End Sub

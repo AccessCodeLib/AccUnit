@@ -10,6 +10,7 @@ Attribute VB_Exposed = False
 '---------------------------------------------------------------------------------------
 ' Class: data.sql.SqlTools
 '---------------------------------------------------------------------------------------
+'
 ' Functions to build sql strings
 '
 ' Author:
@@ -31,6 +32,8 @@ Attribute VB_Exposed = False
 '  <replace>data/SqlTools.bas</replace>
 '  <test>_test/data/SqlToolsTests.cls</test>
 '  <test>_test/data/SqlToolsBuildCriteriaTests.cls</test>
+'  <description>Converts values to SQL literals (text, number, date, boolean) for DAO or T-SQL and builds criteria safely</description>
+'  <example>_examples/data/SqlTools_BuildCriteria_Examples.bas</example>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -54,9 +57,13 @@ Private Const SQL_DEFAULT_WILDCARD As String = "%"      ' % = default value,
 Private Const SqlAndConcatString As String = " And "
 Private Const SqlOrConcatString As String = " Or "
 
-Private m_SqlDateFormat As String
-Private m_SqlBooleanTrueString As String
-Private m_SqlWildCardString As String
+Private Type SqlFormatSettings
+   SqlDateFormat As String
+   SqlBooleanTrueString As String
+   SqlWildCardString As String
+End Type
+
+Private m_SqlFormat As SqlFormatSettings
 
 Private Const ResultTextIfNull As String = "Null"
 
@@ -90,8 +97,60 @@ Public Enum SqlLogicalOperator
    SQL_CommaSeparator = 3
 End Enum
 
+Public Enum SqlDialect
+   SQL_Custom = 0
+   SQL_DAO = 1
+   SQL_TSQL = 2
+End Enum
+
 '##################################
 ' Group: Class support
+
+'---------------------------------------------------------------------------------------
+' Function: FromDialect
+'---------------------------------------------------------------------------------------
+'
+' Create a new instance with basic settings of the selected dialect
+'
+' Parameters:
+'
+'     UseDialect - use setting of dialect (as base)
+'     NewSqlDateFormat - use this date format instead of base dialect
+'     NewSqlBooleanTrueString - use this text for true instead of base dialect
+'     NewSqlWildCardString - use this wildcard string instead of base dialect
+'
+' Returns:
+'
+'     SqlTools instance with config form base
+'
+' See Also:
+'     NewInstance
+'
+'---------------------------------------------------------------------------------------
+Public Function FromDialect(ByVal UseDialect As SqlDialect, _
+                     Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, _
+                     Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
+                     Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools
+
+   Dim NewSlqToolsInstance As SqlTools
+
+   Select Case UseDialect
+      Case SqlDialect.SQL_DAO
+         Set NewSlqToolsInstance = Me.DAO
+      Case SqlDialect.SQL_TSQL
+         Set NewSlqToolsInstance = Me.TSql
+      Case Else
+         Set NewSlqToolsInstance = Me.Clone
+   End Select
+
+   If Len(NewSqlDateFormat) > 0 Then NewSlqToolsInstance.SqlDateFormat = NewSqlDateFormat
+   If Len(NewSqlBooleanTrueString) > 0 Then NewSlqToolsInstance.SqlBooleanTrueString = NewSqlBooleanTrueString
+   If Len(NewSqlWildCardString) > 0 Then NewSlqToolsInstance.SqlWildCardString = NewSqlWildCardString
+
+   Set FromDialect = NewSlqToolsInstance
+
+End Function
+
 
 '---------------------------------------------------------------------------------------
 ' Function: Clone
@@ -117,7 +176,6 @@ Public Function Clone(Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DA
                       Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
                       Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD) As SqlTools
 
-
    If Len(NewSqlDateFormat) = 0 Then NewSqlDateFormat = Me.SqlDateFormat
    If Len(NewSqlBooleanTrueString) = 0 Then NewSqlBooleanTrueString = Me.SqlBooleanTrueString
    If Len(NewSqlWildCardString) = 0 Then NewSqlWildCardString = Me.SqlWildCardString
@@ -131,6 +189,14 @@ End Function
 '---------------------------------------------------------------------------------------
 '
 ' Create a new instance
+'
+' Parameters:
+'     NewSqlDateFormat          - Output string format for date values
+'     NewSqlBooleanTrueString   - Output string for boolean value True
+'     NewSqlWildCardString      - Wildcard string (e.g. * .. DAO, % .. T-SQL)
+'
+' Returns:
+'     SqlTools
 '
 '---------------------------------------------------------------------------------------
 Public Function NewInstance(ByVal NewSqlDateFormat As String, _
@@ -150,6 +216,66 @@ Public Function NewInstance(ByVal NewSqlDateFormat As String, _
 
 End Function
 
+'---------------------------------------------------------------------------------------
+' Function: InitSqlDialect
+'---------------------------------------------------------------------------------------
+'
+' Config sql text output format for specific sql dialect
+'
+' Parameters:
+'     UseDialect                - SQL dialect (SQL_DAO, SQL_TSQL, SQL_Custom)
+'     NewSqlDateFormat          - Output string format for date values
+'     NewSqlBooleanTrueString   - Output string for boolean value True
+'     NewSqlWildCardString      - Wildcard string (e.g. * .. DAO, % .. T-SQL)
+'
+'---------------------------------------------------------------------------------------
+Friend Sub InitSqlDialect(ByVal UseDialect As SqlDialect, _
+                     Optional ByVal NewSqlDateFormat As String = SQL_DEFAULT_DATEFORMAT, _
+                     Optional ByVal NewSqlBooleanTrueString As String = SQL_DEFAULT_BOOLTRUESTRING, _
+                     Optional ByVal NewSqlWildCardString As String = SQL_DEFAULT_WILDCARD)
+
+   Dim SqlFormat As SqlFormatSettings
+
+   Select Case UseDialect
+      Case SqlDialect.SQL_DAO
+         SqlFormat = DaoSqlFormat
+      Case SqlDialect.SQL_TSQL
+         SqlFormat = TSqlSqlFormat
+      Case Else
+         ' set nothing => use NewSql* parameter
+   End Select
+
+   If Len(NewSqlDateFormat) > 0 Then SqlFormat.SqlDateFormat = NewSqlDateFormat
+   If Len(NewSqlBooleanTrueString) > 0 Then SqlFormat.SqlBooleanTrueString = NewSqlBooleanTrueString
+   If Len(NewSqlWildCardString) > 0 Then SqlFormat.SqlWildCardString = NewSqlWildCardString
+
+   InitSqlFormat SqlFormat.SqlDateFormat, SqlFormat.SqlBooleanTrueString, SqlFormat.SqlWildCardString
+
+
+End Sub
+
+'---------------------------------------------------------------------------------------
+' Function: InitSqlFormat
+'---------------------------------------------------------------------------------------
+'
+' Config sql text output format for specific sql dialect
+'
+' Parameters:
+'
+'     SqlDateFormat - output string format for date values
+'     SqlBooleanTrueString - output string format for boolean values
+'     SqlWildCardString - wildcard string (e.g. * .. dao, % .. T-SQL)
+'
+'---------------------------------------------------------------------------------------
+Friend Sub InitSqlFormat(ByVal SqlDateFormat As String, _
+                           ByVal SqlBooleanTrueString As String, _
+                           ByVal SqlWildCardString As String)
+
+   Me.SqlDateFormat = SqlDateFormat
+   Me.SqlBooleanTrueString = SqlBooleanTrueString
+   Me.SqlWildCardString = SqlWildCardString
+
+End Sub
 
 '##################################
 ' Group: SQL dialect preferences
@@ -162,7 +288,21 @@ End Function
 '
 '---------------------------------------------------------------------------------------
 Public Property Get DAO() As SqlTools
-   Set DAO = Me.NewInstance("\#yyyy-mm-dd hh:nn:ss\#", "True", "*")
+   With DaoSqlFormat
+      Set DAO = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
+   End With
+End Property
+
+Private Property Get DaoSqlFormat() As SqlFormatSettings
+
+   Dim SqlFormat As SqlFormatSettings
+
+   SqlFormat.SqlDateFormat = "\#yyyy-mm-dd hh:nn:ss\#"
+   SqlFormat.SqlBooleanTrueString = "True"
+   SqlFormat.SqlWildCardString = "*"
+
+   DaoSqlFormat = SqlFormat
+
 End Property
 
 '---------------------------------------------------------------------------------------
@@ -173,7 +313,21 @@ End Property
 '
 '---------------------------------------------------------------------------------------
 Public Property Get TSql() As SqlTools
-   Set TSql = Me.NewInstance("'yyyymmdd hh:nn:ss'", "1", "%")
+   With TSqlSqlFormat
+      Set TSql = Me.NewInstance(.SqlDateFormat, .SqlBooleanTrueString, .SqlWildCardString)
+   End With
+End Property
+
+Private Property Get TSqlSqlFormat() As SqlFormatSettings
+
+   Dim SqlFormat As SqlFormatSettings
+
+   SqlFormat.SqlDateFormat = "'yyyymmdd hh:nn:ss'"
+   SqlFormat.SqlBooleanTrueString = "1"
+   SqlFormat.SqlWildCardString = "%"
+
+   TSqlSqlFormat = SqlFormat
+
 End Property
 
 ' Configuration for SQL dialect
@@ -186,15 +340,15 @@ End Property
 '
 '---------------------------------------------------------------------------------------
 Public Property Get SqlWildCardString() As String
-   If Len(m_SqlWildCardString) > 0 Then
-      SqlWildCardString = m_SqlWildCardString
+   If Len(m_SqlFormat.SqlWildCardString) > 0 Then
+      SqlWildCardString = m_SqlFormat.SqlWildCardString
    Else
       SqlWildCardString = SQL_DEFAULT_WILDCARD
    End If
 End Property
 
 Public Property Let SqlWildCardString(ByVal NewValue As String)
-   m_SqlWildCardString = NewValue
+   m_SqlFormat.SqlWildCardString = NewValue
 End Property
 
 '---------------------------------------------------------------------------------------
@@ -205,15 +359,15 @@ End Property
 '
 '---------------------------------------------------------------------------------------
 Public Property Get SqlDateFormat() As String
-   If Len(m_SqlDateFormat) > 0 Then
-      SqlDateFormat = m_SqlDateFormat
+   If Len(m_SqlFormat.SqlDateFormat) > 0 Then
+      SqlDateFormat = m_SqlFormat.SqlDateFormat
    Else
       SqlDateFormat = SQL_DEFAULT_DATEFORMAT
    End If
 End Property
 
 Public Property Let SqlDateFormat(ByVal NewValue As String)
-   m_SqlDateFormat = NewValue
+   m_SqlFormat.SqlDateFormat = NewValue
 End Property
 
 '---------------------------------------------------------------------------------------
@@ -224,15 +378,15 @@ End Property
 '
 '---------------------------------------------------------------------------------------
 Public Property Get SqlBooleanTrueString() As String
-   If Len(m_SqlBooleanTrueString) > 0 Then
-      SqlBooleanTrueString = m_SqlBooleanTrueString
+   If Len(m_SqlFormat.SqlBooleanTrueString) > 0 Then
+      SqlBooleanTrueString = m_SqlFormat.SqlBooleanTrueString
    Else
       SqlBooleanTrueString = SQL_DEFAULT_BOOLTRUESTRING
    End If
 End Property
 
 Public Property Let SqlBooleanTrueString(ByVal NewValue As String)
-   m_SqlBooleanTrueString = NewValue
+   m_SqlFormat.SqlBooleanTrueString = NewValue
 End Property
 
 '##################################
@@ -245,11 +399,13 @@ End Property
 ' Create SQL criteria string
 '
 ' Parameters:
-'     FieldName            - Field name in the data source to be filtered
-'     RelationalOperator   - Relational operator (=, <=, etc.)
-'     FilterValue          - Filter value (can be a single value or an array of values)
-'     FilterValue2         - Optional 2nd filter value (for Between)
-'     IgnoreValue          - The value for which no filter condition is to be created. (Array transfer of values possible)
+'     FieldName              - Field name in the data source to be filtered
+'     FieldDataType          - Data type of the field (SqlFieldDataType)
+'     RelationalOperator     - Relational operator (=, <=, etc.)
+'     FilterValue            - Filter value (can be a single value or an array of values)
+'     FilterValue2           - Optional 2nd filter value (for Between)
+'     IgnoreValue            - The value for which no filter condition is to be created. (Array transfer of values possible)
+'     DisableIgnoreNullValue - True: Null is not ignored as filter value (creates "Is Null" criteria)
 '
 ' Returns:
 '     SQL criteria string
@@ -308,17 +464,15 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
       Exit Function
    End If
 
-   If (RelationalOperator And SQL_SplitValueToArray) = SQL_SplitValueToArray Then
-      If InStr(1, FilterValue, ";") > 0 Then
-         FilterValue = Split(CharTrim(FilterValue, ";"), ";")
-      End If
-      RelationalOperator = RelationalOperator Xor SQL_SplitValueToArray
+   If TryBuildSplitToArrayCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
+      BuildCriteria = Criteria
+      Exit Function
    End If
 
    'Special cases (part 2):
    If Not IsArray(FilterValue) Then
 
-      If FieldDataType = SQL_Numeric Then
+      If FieldDataType = SQL_Numeric Or FieldDataType = SQL_Date Then
 
          If FilterValue = "*" And RelationalOperator = SQL_Equal Then
             BuildCriteria = BuildCriteria(FieldName, FieldDataType, SQL_Not, Null, Null, 0, True)
@@ -353,7 +507,8 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
       Exit Function
    End If
 
-   If (RelationalOperator And SQL_Like) = SQL_Like Then
+   If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
+
       If SqlWildCardString <> "*" Then
          If InStr(1, FilterValue, "*") > 0 Then
             FilterValue = Replace(FilterValue, "[*]", "@@@|||STAR|||@@@")
@@ -361,6 +516,22 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
             FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "*")
          End If
       End If
+
+      If ((RelationalOperator And SQL_Add_WildCardPrefix) = 0) _
+             And ((RelationalOperator And SQL_Add_WildCardSuffix) = 0) Then
+
+         FilterValue = Replace(FilterValue, "[" & SqlWildCardString & "]", "@@@|||STAR|||@@@")
+         If InStr(1, FilterValue, SqlWildCardString) = 0 Then
+            RelationalOperator = RelationalOperator - SQL_Like
+            RelationalOperator = RelationalOperator Or SQL_Equal
+            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", SqlWildCardString)
+         Else
+            FilterValue = Replace(FilterValue, "@@@|||STAR|||@@@", "[" & SqlWildCardString & "]")
+         End If
+
+      End If
+
+
    End If
 
    If (RelationalOperator And SQL_Add_WildCardSuffix) = SQL_Add_WildCardSuffix Then
@@ -371,7 +542,7 @@ Public Function BuildCriteria(ByVal FieldName As String, ByVal FieldDataType As 
    End If
 
    If (RelationalOperator And SQL_Add_WildCardPrefix) = SQL_Add_WildCardPrefix Then
-      If (RelationalOperator And SQL_Like) = SQL_Like Then
+      If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
          FilterValue = SqlWildCardString & FilterValue
       End If
    End If
@@ -450,8 +621,8 @@ End Function
 '     String
 '
 ' Example:
-'        strSQL = "select ... from tabelle where Feld = " & TextToSqlText("ab'cd")
-'     => strSQL = "select ... from tabelle where Feld = 'ab''cd'"
+'        strSQL = "select ... from TableName where FieldName = " & TextToSqlText("ab'cd")
+'     => strSQL = "select ... from TableName where FieldName = 'ab''cd'"
 '
 '---------------------------------------------------------------------------------------
 Public Function TextToSqlText(ByVal Value As Variant, _
@@ -519,7 +690,6 @@ End Function
 '
 ' Parameters:
 '     Value          - Value to convert
-'     FormatString   - Date format (depends on DBMS!)
 '
 ' Returns:
 '     String
@@ -654,20 +824,20 @@ Private Function ConfigNumericSpecials( _
 
 End Function
 
-Private Function GetNextDigitNumber(ByVal Z As Variant, Optional AddToAbsoluteValue As Boolean = False) As Double
+Private Function GetNextDigitNumber(ByVal NumValue As Variant, Optional AddToAbsoluteValue As Boolean = False) As Double
 
    Dim TestString As String
-   Dim KommaPos As Long
-   Dim digits As Long
+   Dim DecSignPos As Long
+   Dim Digits As Long
    Dim IsNegativ As Boolean
 
    Const AdditionalDecDigit As String = "1"
    Const AdditionalDecDigitKorr As Double = 0.1
 
-   TestString = Trim(CStr(ConvertToNumeric(Replace(CStr(Z), "*", AdditionalDecDigit))))
+   TestString = Trim(CStr(ConvertToNumeric(Replace(CStr(NumValue), "*", AdditionalDecDigit))))
 
    If Left(TestString, 1) = "-" And (Not AddToAbsoluteValue) Then
-      GetNextDigitNumber = CDbl(Replace(CStr(Z), "*", vbNullString))
+      GetNextDigitNumber = CDbl(Replace(CStr(NumValue), "*", vbNullString))
       Exit Function
    End If
 
@@ -675,26 +845,26 @@ Private Function GetNextDigitNumber(ByVal Z As Variant, Optional AddToAbsoluteVa
       IsNegativ = True
    End If
 
-   KommaPos = InStrRev(TestString, DecimalMarker)
-   If KommaPos = 0 Then ' next integer
+   DecSignPos = InStrRev(TestString, DecimalMarker)
+   If DecSignPos = 0 Then ' next integer
       If AddToAbsoluteValue And IsNegativ Then
-         GetNextDigitNumber = CDbl(Replace(CStr(Z), "*", vbNullString)) - 1
+         GetNextDigitNumber = CDbl(Replace(CStr(NumValue), "*", vbNullString)) - 1
       Else
-         GetNextDigitNumber = CDbl(Replace(CStr(Z), "*", vbNullString)) + 1
+         GetNextDigitNumber = CDbl(Replace(CStr(NumValue), "*", vbNullString)) + 1
       End If
       Exit Function
    End If
 
-   digits = Len(TestString) - KommaPos - 1
+   Digits = Len(TestString) - DecSignPos - 1
 
    If Left(TestString, 1) = "-" Then
       IsNegativ = True
    End If
 
    If AddToAbsoluteValue And IsNegativ Then
-      GetNextDigitNumber = CDbl(TestString) + AdditionalDecDigitKorr / 10 ^ digits - AdditionalDecDigitKorr / 10 ^ (digits - 1)
+      GetNextDigitNumber = CDbl(TestString) + AdditionalDecDigitKorr / 10 ^ Digits - AdditionalDecDigitKorr / 10 ^ (Digits - 1)
    Else
-      GetNextDigitNumber = CDbl(TestString) + (1 - AdditionalDecDigitKorr) / 10 ^ digits
+      GetNextDigitNumber = CDbl(TestString) + (1 - AdditionalDecDigitKorr) / 10 ^ Digits
    End If
 
 End Function
@@ -702,11 +872,11 @@ End Function
 Private Property Get DecimalMarker() As String
 
    Static DecChar As String
-   Dim x As String
+   Dim CheckString As String
 
    If Len(DecChar) = 0 Then
-      x = Trim(CStr(1.2))
-      DecChar = Mid(x, 2, 1)
+      CheckString = Trim(CStr(1.2))
+      DecChar = Mid(CheckString, 2, 1)
    End If
 
    DecimalMarker = DecChar
@@ -749,9 +919,9 @@ Friend Function GetRelationalOperatorString(ByRef RelationalOperator As SqlRelat
 
       op = RelationalOperator Xor SQL_Not
 
-      If op = SqlRelationalOperators.SQL_Equal Then ' => "=" zu "<>" .. null berücksichtigen?
+      If op = SqlRelationalOperators.SQL_Equal Then ' => "=" zu "<>" .. check for Null required?
          RelationalOperator = SQL_LessThan + SQL_GreaterThan
-      ElseIf op = SQL_GreaterThan + SQL_LessThan Then ' => "<>" zu "=" .. null berücksichtigen?
+      ElseIf op = SQL_GreaterThan + SQL_LessThan Then ' => "<>" zu "=" .. check for Null required?
          RelationalOperator = SQL_Equal
       Else
          RelationalOperator = RelationalOperator Xor SQL_Not
@@ -797,16 +967,16 @@ Private Function TryBuildWildCardSuffixOrPreBuildParams(ByVal FieldName As Strin
    Dim Criteria1 As String
    Dim Criteria2 As String
 
-   If (RelationalOperator And SQL_Like) = SQL_Like Then
+   If (RelationalOperator And SQL_Like) = SQL_Like Or (RelationalOperator And SQL_UseLikeBehavior) = SQL_UseLikeBehavior Then
       FilterValue = FilterValue & SqlWildCardString
-   ElseIf (FieldDataType And SQL_Date) = SQL_Date Then
+   ElseIf FieldDataType = SQL_Date Then
       If (RelationalOperator And SQL_LessThan) = 0 Then ' no < therefore:  >, >= or only =
          If (RelationalOperator And SQL_GreaterThan) = SQL_GreaterThan Then
             ' change nothing ... >= DataValue  / SQL_Add_WildCardSuffix is not logical
          Else ' Consider the whole day ... FieldName >= DateValue and FieldName < DateAdd("d", 1, FilterValue))
             Criteria = BuildCriteria(FieldName, FieldDataType, SQL_GreaterThan + SQL_Equal, FilterValue, , , False) & _
                             SqlAndConcatString & _
-                            BuildCriteria(FieldName, FieldDataType, SQL_LessThan, DateAdd("d", 1, CDate(CLng(FilterValue))), , , False)
+                            BuildCriteria(FieldName, FieldDataType, SQL_LessThan, DateAdd("d", 1, CDate(CLng(CDate(FilterValue)))), , , False)
             TryBuildWildCardSuffixOrPreBuildParams = True
             Exit Function
          End If
@@ -814,9 +984,9 @@ Private Function TryBuildWildCardSuffixOrPreBuildParams(ByVal FieldName As Strin
          If (RelationalOperator And SQL_Equal) = SQL_Equal Then
             RelationalOperator = RelationalOperator - SQL_Equal
          End If
-         FilterValue = DateAdd("d", 1, CDate(CLng(FilterValue)))
+         FilterValue = DateAdd("d", 1, CDate(CLng(CDate(FilterValue))))
       End If
-   ElseIf (FieldDataType And SQL_Numeric) = SQL_Numeric Then
+   ElseIf FieldDataType = SQL_Numeric Then
       If (RelationalOperator And SQL_LessThan) = 0 Then ' no < daher:  >, >= or only =
          If (RelationalOperator And SQL_GreaterThan) = SQL_GreaterThan Then
             If FilterValue Like "*[,.]*[*]" Then
@@ -864,7 +1034,9 @@ Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, 
 
    Const FilterValue2 As Variant = Null
 
-   FilterValue = Trim(FilterValue)
+   If VarType(FilterValue) = vbString Then
+      FilterValue = Trim(FilterValue)
+   End If
 
    If FilterValue Like "[0-9]*..*[0-9]*" Or FilterValue Like "[+-][0-9]*..*[0-9]*" Then
       TempArr = Split(FilterValue, "..")
@@ -894,13 +1066,67 @@ Private Function TryBuildNumericSpecialCasesCriteria(ByRef FieldName As String, 
 
 End Function
 
-Private Function TryBuildArrayCriteria(ByRef FieldName As String, ByVal FieldDataType As SqlFieldDataType, _
+
+Private Function TryBuildSplitToArrayCriteria(ByRef FieldName As String, ByVal FieldDataType As SqlFieldDataType, _
                                        ByRef RelationalOperator As SqlRelationalOperators, _
                                        ByRef FilterValue As Variant, _
                                        ByRef IgnoreValue As Variant, _
                                        ByRef Criteria As String) As Boolean
+
+   Dim ValueSplitted As Boolean
+   Dim CriteriaConcatString As String
+
+   If (RelationalOperator And SQL_SplitValueToArray) = SQL_SplitValueToArray Then
+
+      RelationalOperator = RelationalOperator Xor SQL_SplitValueToArray
+
+      If InStr(1, FilterValue, SqlOrConcatString, vbTextCompare) > 0 Then
+         FilterValue = Replace(FilterValue, SqlOrConcatString, ";")
+      End If
+
+      If InStr(1, FilterValue, SqlAndConcatString, vbTextCompare) > 0 Then
+         FilterValue = Replace(FilterValue, SqlAndConcatString, "+")
+      End If
+
+      If InStr(1, FilterValue, ";") > 0 Then
+         If InStr(1, FilterValue, "+") > 0 Then
+            RelationalOperator = RelationalOperator Or SQL_SplitValueToArray
+         End If
+         CriteriaConcatString = SqlOrConcatString
+         FilterValue = Split(CharTrim(FilterValue, ";"), ";")
+         ValueSplitted = True
+      ElseIf InStr(1, FilterValue, "+") > 0 Then
+         CriteriaConcatString = SqlAndConcatString
+         FilterValue = Split(CharTrim(FilterValue, "+"), "+")
+         ValueSplitted = True
+      End If
+   End If
+
+   If ValueSplitted Then
+
+      If CriteriaConcatString = SqlOrConcatString Then
+      If TryBuildInCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria) Then
+         Exit Function
+      End If
+      End If
+
+      TryBuildSplitToArrayCriteria = TryBuildArrayCriteria(FieldName, FieldDataType, RelationalOperator, FilterValue, IgnoreValue, Criteria, CriteriaConcatString)
+
+   End If
+
+End Function
+
+
+Private Function TryBuildArrayCriteria(ByRef FieldName As String, ByVal FieldDataType As SqlFieldDataType, _
+                                       ByRef RelationalOperator As SqlRelationalOperators, _
+                                       ByRef FilterValue As Variant, _
+                                       ByRef IgnoreValue As Variant, _
+                                       ByRef Criteria As String, _
+                              Optional ByVal CriteriaConcatString As String = SqlOrConcatString) As Boolean
    Dim itm As Variant
    Dim ItmCriteria As String
+
+   Dim arrFilterValue() As Variant
 
    If Not IsArray(FilterValue) Then
       Exit Function
@@ -910,11 +1136,11 @@ Private Function TryBuildArrayCriteria(ByRef FieldName As String, ByVal FieldDat
    For Each itm In FilterValue
       ItmCriteria = BuildCriteria(FieldName, FieldDataType, RelationalOperator, itm, , IgnoreValue, False)
       If Len(ItmCriteria) > 0 Then
-         Criteria = Criteria & SqlOrConcatString & ItmCriteria
+         Criteria = Criteria & CriteriaConcatString & ItmCriteria
       End If
    Next
    If Len(Criteria) > 0 Then
-      Criteria = Mid(Criteria, Len(SqlOrConcatString) + 1) ' 1. Or wegschneiden
+      Criteria = Mid(Criteria, Len(CriteriaConcatString) + 1) ' 1. Or wegschneiden
    End If
 
    TryBuildArrayCriteria = True

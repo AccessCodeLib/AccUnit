@@ -24,6 +24,8 @@ Attribute VB_Exposed = False
 '  <license>_codelib/license.bas</license>
 '  <ref><name>DAO</name><major>5</major><minor>0</minor><guid>{00025E01-0000-0000-C000-000000000046}</guid></ref>
 '  <test>_test/data/dao/DaoHandlerTests.cls</test>
+'  <description>DAO data access: execute SQL and parameter queries, open recordsets, lookups and aggregates</description>
+'  <example>_examples/data/dao/DaoHandler_Beispiele.bas</example>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
@@ -174,7 +176,7 @@ End Property
 ' Execute SQL statement
 '
 ' Parameters:
-'     CommandText - SQL statement (String)
+'     Query       - SQL statement (String)
 '     Options     - DAO.RecordsetOptionEnum
 '
 ' Returns:
@@ -369,7 +371,7 @@ End Function
 ' Function: ParamQueryDefSql
 '---------------------------------------------------------------------------------------
 '
-' Temporäres QueryDef-Objekt ink. übergebenen Parameterwerten öffnen
+' Open temporary QueryDef object incl. passed parameter values
 '
 ' Parameters:
 '     ParamSqlText   - SQL statement for the temporary QueryDef object
@@ -403,9 +405,9 @@ End Function
 '
 ' Parameters:
 '     Source            - SQL statement or table or query name
-'     RecordsetType     - DAO.RecordsetTypeEnum (Standard: dbOpenDynaset)
-'     RecordsetOptions  - DAO.RecordsetOptionEnum (Standard: dbSeeChanges)
-'     LockEdit          - DAO.LockTypeEnum (Standard: dbOptimistic)
+'     RecordsetType     - DAO.RecordsetTypeEnum (Default: dbOpenDynaset)
+'     RecordsetOptions  - DAO.RecordsetOptionEnum (Default: dbSeeChanges)
+'     LockEdit          - DAO.LockTypeEnum (Default: dbOptimistic)
 '
 ' Returns:
 '     DAO.Recordset
@@ -448,9 +450,9 @@ End Function
 '
 ' Parameters:
 '     ParamSqlText      - SQL statement with parameters (parameter declaration)
-'     RecordsetType     - DAO.RecordsetTypeEnum (Standard: dbOpenDynaset)
-'     RecordsetOptions  - DAO.RecordsetOptionEnum (Standard: dbSeeChanges)
-'     LockEdit          - DAO.LockTypeEnum (Standard: dbOptimistic)
+'     RecordsetType     - DAO.RecordsetTypeEnum (Default: dbOpenDynaset)
+'     Options           - DAO.RecordsetOptionEnum (Default: dbSeeChanges)
+'     LockEdit          - DAO.LockTypeEnum (Default: dbOptimistic)
 '     QueryParams       - Values in suitable order as ParamArray or as array
 '                         or 2-dimensional parameter array (Array(n,1) ... x(n,0) = parameter name, x(n,1) = parameter value) ... generateable with GetParamDefArray or GetNamedParamDefArray
 '
@@ -639,7 +641,7 @@ End Function
 ' Creates 2-dimensional parameter array (e.g. for OpenRecordsetQueryDef)
 '
 ' Parameters:
-'     ParamValues - Parameter pairs: alternating parameter index and parameter value
+'     ParamIndexAndValues - Parameter pairs: alternating parameter index and parameter value
 '
 ' Returns:
 '     Variant (Array)
@@ -684,10 +686,10 @@ End Function
 ' Parameters:
 '     QueryName         - Name of the saved query
 '     QueryParams       - Values in suitable order as ParamArray or as array
-'                         or 2-dimensional parameter array (Array(n,1) ... x(n,0) = parameter name, x(n,1) = parameter value) ... generateable with GetParamDefArray or GetNamedParamDefArray'
-'     RecordsetType     - DAO.RecordsetTypeEnum (Standard: dbOpenDynaset)
-'     RecordsetOptions  - DAO.RecordsetOptionEnum (Standard: dbSeeChanges)
-'     LockEdit          - DAO.LockTypeEnum (Standard: dbOptimistic)
+'                         or 2-dimensional parameter array (Array(n,1) ... x(n,0) = parameter name, x(n,1) = parameter value) ... generateable with GetParamDefArray or GetNamedParamDefArray
+'     RecordsetType     - DAO.RecordsetTypeEnum (Default: dbOpenDynaset)
+'     Options           - DAO.RecordsetOptionEnum (Default: dbSeeChanges)
+'     LockEdit          - DAO.LockTypeEnum (Default: dbOptimistic)
 '
 ' Returns:
 '     DAO.Recordset
@@ -727,15 +729,15 @@ End Function
 ' Function: OpenRecordsetQueryDef
 '---------------------------------------------------------------------------------------
 '
-' Recordset von gespeicherter Abfrage (optional mit Parametern) öffnen
+' Open recordset from saved query (optionally with parameters)
 '
 ' Parameters:
 '     QdfRef            - QueryDef reference
 '     QueryParams       - Values in suitable order as ParamArray or as array
-'                         or 2-dimensional parameter array (Array(n,1) ... x(n,0) = parameter name, x(n,1) = parameter value) ... generateable with GetParamDefArray or GetNamedParamDefArray'
-'     RecordsetType     - DAO.RecordsetTypeEnum (Standard: dbOpenDynaset)
-'     RecordsetOptions  - DAO.RecordsetOptionEnum (Standard: dbSeeChanges)
-'     LockEdit          - DAO.LockTypeEnum (Standard: dbOptimistic)
+'                         or 2-dimensional parameter array (Array(n,1) ... x(n,0) = parameter name, x(n,1) = parameter value) ... generateable with GetParamDefArray or GetNamedParamDefArray
+'     RecordsetType     - DAO.RecordsetTypeEnum (Default: dbOpenDynaset)
+'     RecordsetOptions  - DAO.RecordsetOptionEnum (Default: dbSeeChanges)
+'     LockEdit          - DAO.LockTypeEnum (Default: dbOptimistic)
 '
 ' Returns:
 '     DAO.Recordset
@@ -865,6 +867,7 @@ End Function
 '     Expr        - Field name or calculated expression (select part)
 '     Domain      - Table, query or SQL expression for sub-query (FROM part)
 '     Criteria    - (optional) Criteria string (WHERE part)
+'     Distinct    - (optional) True: count distinct values of Expr
 '
 ' Returns:
 '     Long
@@ -1050,11 +1053,11 @@ End Function
 ' Function: InsertValuesReturnFieldValue
 '---------------------------------------------------------------------------------------
 '
-' Ropen ecordset and append values, returns value of a defined data field
+' Open recordset and append values, returns value of a defined data field
 '
 ' Parameters:
 '     Source                  - Insert data source
-'     ReturnFieldNameOrIndex  - Datenfeld für Wertrückgabe</param>
+'     ReturnFieldNameOrIndex  - Data field (name or index) for the return value
 '     FieldsAndValues         - ParamArray: "Field1", Value1, "Field2", Value2, ....
 '
 ' Returns:
@@ -1072,7 +1075,7 @@ Private Function InsertRecordValuesArrayReturnFieldValue( _
                         ByVal Source As String, ByVal ReturnField As Variant, _
                         ByVal FieldsAndValues As Variant) As Variant
 
-    Dim lngNum As Long, i As Long, FieldIdx As Long
+    Dim lngNum As Long, lngAnz As Long, i As Long, anz As Long
     Dim FieldNames() As Variant, FieldValues() As Variant
     Dim rst As DAO.Recordset
     Dim ErrNo As Long, ErrDesc As String, ErrSource As String
@@ -1083,11 +1086,11 @@ On Error GoTo HandleErr
     ReDim FieldNames(lngNum \ 2)
     ReDim FieldValues(lngNum \ 2)
 
-    FieldIdx = -1
+    anz = 0
     For i = 0 To (lngNum - 2) Step 2
-      FieldIdx = FieldIdx + 1
-      FieldNames(FieldIdx) = FieldsAndValues(i)
-      FieldValues(FieldIdx) = FieldsAndValues(i + 1)
+      FieldNames(anz) = FieldsAndValues(i)
+      FieldValues(anz) = FieldsAndValues(i + 1)
+      anz = anz + 1
     Next i
 
     Set rst = Me.OpenRecordset(Source, dbOpenDynaset)
@@ -1095,7 +1098,7 @@ On Error GoTo HandleErr
 
       .AddNew
       i = 0
-      For i = 0 To FieldIdx
+      For i = 0 To (anz - 1)
          .Fields(FieldNames(i)) = FieldValues(i)
       Next i
       .Update
@@ -1357,7 +1360,7 @@ End Function
 ' Function: CopyRecords
 '---------------------------------------------------------------------------------------
 '
-' Recordset öffnen und Werte eines Datensatzes anfügen
+' Open recordset and append values of a record
 '
 ' Parameters:
 '     Source            - Data source (table name or SQL statement)
@@ -1394,9 +1397,8 @@ End Function
 '---------------------------------------------------------------------------------------
 ' Function: CopyRecordsReturnFieldValue
 '---------------------------------------------------------------------------------------
-'/**
-' <summary>
-' Datensätze kopieren und Werte ändern
+'
+' Copy records and change values
 '
 ' Parameters:
 '     Source            - Data source (table name or SQL statement)
@@ -1436,24 +1438,23 @@ Private Function CopyRecordsArrayReturnFieldValue(ByVal SqlSource As String, _
 
 On Error GoTo HandleErr
 
-   Dim lngNum As Long, i As Long, iDS As Long, idx As Long
+   Dim lngNum As Long, lngAnz As Long, i As Long, iDS As Long, anz As Long
    Dim strCtl() As Variant, valCtl() As Variant
    Dim rst As Object
-   Dim lngLastCopyField As Long, rsCnt As Long, Start As Long
+   Dim lngLastCopyField As Long, dsAnz As Long, Start As Long
    Dim CopyFieldsAndValues() As Variant
    Dim ErrNo As Long, ErrDesc As String, ErrSource As String
 
    lngNum = UBound(UpdateFieldsAndValues) - LBound(UpdateFieldsAndValues) + 1
 
-
+   anz = 0
    ReDim strCtl((lngNum \ 2) - 1)
    ReDim valCtl((lngNum \ 2) - 1)
 
-   idx = -1
    For i = 0 To (lngNum - 2) Step 2
-      idx = idx + 1
-      strCtl(idx) = UpdateFieldsAndValues(i)
-      valCtl(idx) = UpdateFieldsAndValues(i + 1)
+     strCtl(anz) = UpdateFieldsAndValues(i)
+     valCtl(anz) = UpdateFieldsAndValues(i + 1)
+     anz = anz + 1
    Next i
 
    Set rst = Me.OpenRecordset(SqlSource, dbOpenDynaset)
@@ -1468,7 +1469,7 @@ On Error GoTo HandleErr
     With rst
       .MoveLast
       .MoveFirst
-      rsCnt = .RecordCount
+      dsAnz = .RecordCount
 
       If LastFeldID = 0 Then
           lngLastCopyField = .Fields.Count
@@ -1478,7 +1479,7 @@ On Error GoTo HandleErr
           lngLastCopyField = LastFeldID
       End If
 
-      ReDim CopyFieldsAndValues(rsCnt, lngLastCopyField)
+      ReDim CopyFieldsAndValues(dsAnz, lngLastCopyField)
 
       If StartFeldID > 1 Then Start = StartFeldID - 1 Else Start = 0
 
@@ -1496,14 +1497,14 @@ On Error GoTo HandleErr
       .MoveLast
 
       'Copy values
-      For iDS = 0 To (rsCnt - 1)
+      For iDS = 0 To (dsAnz - 1)
           .AddNew
           For i = Start To (lngLastCopyField - 1)
               If .Fields(i).Type <> dbBinary Then
                   .Fields(i) = CopyFieldsAndValues(iDS, i)
               End If
           Next i
-          For i = 0 To idx
+          For i = 0 To (anz - 1)
             .Fields(strCtl(i)) = valCtl(i)
           Next i
           .Update

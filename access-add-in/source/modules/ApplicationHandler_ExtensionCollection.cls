@@ -18,16 +18,17 @@ Attribute VB_Exposed = False
 '
 ' Remarks:
 '     Use in the _config_Application module:
-' <code>
-'   Set m_Extensions = New ApplicationHandler_ExtensionCollection
-'   With m_Extensions
-'      Set .ApplicationHandler = oCurrentAppHandler
 '
-'      ' Load extensions (e.g. ApplicationHandler_DbConnection):
-'      .Add New ApplicationHandler_DbConnection
+'     (start code)
+'     Set m_Extensions = New ApplicationHandler_ExtensionCollection
+'     With m_Extensions
+'        Set .ApplicationHandler = oCurrentAppHandler
 '
-'   End With
-' </code>
+'        ' Load extensions (e.g. ApplicationHandler_DbConnection):
+'        .Add New ApplicationHandler_DbConnection
+'
+'     End With
+'     (end)
 '
 '---------------------------------------------------------------------------------------
 
@@ -36,15 +37,17 @@ Attribute VB_Exposed = False
 '  <file>base/ApplicationHandler_ExtensionCollection.cls</file>
 '  <license>_codelib/license.bas</license>
 '  <use>base/ApplicationHandler.cls</use>
+'  <description>Collection that holds and initializes the ApplicationHandler extensions (Add, Dispose)</description>
 '</codelib>
 '---------------------------------------------------------------------------------------
 '
-Option Compare Text
+Option Compare Database
 Option Explicit
 
 Private WithEvents m_ApplicationHandler As ApplicationHandler
 Attribute m_ApplicationHandler.VB_VarHelpID = -1
 Private m_Extension As Collection
+Private m_Disposed As Boolean
 
 '---------------------------------------------------------------------------------------
 ' Property: Extensions
@@ -109,6 +112,6 @@ On Error Resume Next
    Dispose
 End Sub
 
-Private Sub m_ApplicationHandler_AfterDispose(ByRef ResumeMode As ApplicationHandlerResumeModes, ByRef ResumeMessage As Variant)
+Private Sub m_ApplicationHandler_AfterDispose(ResumeMode As ApplicationHandlerResumeModes, ResumeMessage As Variant)
    Dispose
 End Sub
