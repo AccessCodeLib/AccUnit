@@ -22,6 +22,7 @@ Attribute VB_Exposed = False
 '<codelib>
 '  <file>com/NetComDomain.cls</file>
 '  <license>_codelib/license.bas</license>
+'  <test>_test/com/NetComDomainTests.cls</test>
 '  <example>_examples/com/NetComDomain_Example_ShowWinForm_Minimal.bas</example>
 '  <description>Creates objects from a .NET COM library without registration (hosts the .NET 4 CLR, no references needed)</description>
 '</codelib>
