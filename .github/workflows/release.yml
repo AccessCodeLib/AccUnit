@@ -63,9 +63,9 @@ jobs:
     needs: build
     runs-on: [self-hosted, Windows, Office]
     env:
+      # access-add-in/deployment/AddIn-Config.json uses paths relative to OUT_DIR (..\lib)
       LIB_DIR: ${{ github.workspace }}\build\lib
       OUT_DIR: ${{ github.workspace }}\build\out
-      APP_CONFIG_FILE: ${{ github.workspace }}\build\app-config.json
     steps:
       - name: "Checkout"
         uses: actions/checkout@v7
@@ -98,25 +98,12 @@ jobs:
           $content = $content -replace 'DEVMODE\s*=\s*1', 'DEVMODE = 0'
           [System.IO.File]::WriteAllText($vbeProjectFile, $content, [System.Text.UTF8Encoding]::new($true))
 
-      - name: "Create app config (load files into usys_AppFiles)"
-        shell: pwsh
-        run: |
-          $iconFile = Join-Path $env:GITHUB_WORKSPACE 'access-add-in\resources\ACLib.ico'
-          $config = @{
-            Procedures = @(
-              @{ Name = 'ImportAccUnitFilesFromFolder'; Parameters = @($env:LIB_DIR) },
-              @{ Name = 'ImportAppIconFile'; Parameters = @($iconFile) }
-            )
-          }
-          $config | ConvertTo-Json -Depth 5 | Set-Content -Path $env:APP_CONFIG_FILE -Encoding utf8
-          Get-Content -Path $env:APP_CONFIG_FILE
-
       - name: "Build AccUnitLoader.accda"
         uses: AccessCodeLib/msaccess-vcs-build@v2.0.0
         with:
           source-dir: "access-add-in/source"
           target-dir: "build/out"
-          app-config: ${{ env.APP_CONFIG_FILE }}
+          app-config: "access-add-in/deployment/AddIn-Config.json"
         timeout-minutes: 10
 
       - name: "Verify usys_AppFiles"
@@ -161,7 +148,7 @@ jobs:
           # Add-in version major.minor.PPCC.date -> zip name major.minor.patch.CC (as in earlier releases)
           $version = '{0}.{1}.{2}.{3}' -f $parts[1].Value, $parts[2].Value, [int]$parts[3].Value, $parts[4].Value
           $zipFile = Join-Path $env:GITHUB_WORKSPACE "build\AccUnitLoader.$version.Access.zip"
-          Compress-Archive -Path (Join-Path $env:OUT_DIR 'AccUnitLoader.accda'), 'access-add-in/AccUnitLoader_Install.vbs' -DestinationPath $zipFile -Force
+          Compress-Archive -Path (Join-Path $env:OUT_DIR 'AccUnitLoader.accda') -DestinationPath $zipFile -Force
           "zip-file=$zipFile" >> $env:GITHUB_OUTPUT
 
       - name: "Upload build artifact"
