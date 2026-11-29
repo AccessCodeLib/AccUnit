@@ -114,12 +114,11 @@ End Sub
 '
 'End Sub
 
-' Sets the database property AddInPrepareProcedure manually (e.g. from the immediate window);
-' an empty ProcedureName removes the property
-Public Sub SetAddInPrepareProcedure(Optional ByVal ProcedureName As String = ADDIN_PREPARE_PROCEDURE)
+' Sets the database property AddInPrepareProcedure manually (run with F5 in the VBE)
+Private Sub SetAddInPrepareProcedure()
    With New AddInConfiguration
       .LoadFromCurrentFile
-      .PrepareProcedure = ProcedureName
+      .PrepareProcedure = ADDIN_PREPARE_PROCEDURE
       .SaveToCurrentFile
    End With
 End Sub
