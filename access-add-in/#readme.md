@@ -1,8 +1,8 @@
 ## Installing the add-in
-1. Run AccUnitLoader_Install.vbs
+1. Open AccUnitLoader.accda from the release zip and click 'Install Add-in' in the install form.
 
-    The add-in is copied to %appdata%\Microsoft\AddIns.
-    The script lets you choose whether the add-in is used as accda or compiled to accde.
+    The add-in is copied to %appdata%\Microsoft\AddIns and registered as menu add-in.
+    Check 'Install Add-in as accde' to install a compiled add-in.
 2. In Access, install the add-in 'ACLib AccUnit Loader' via Database Tools -- Add-ins -- Add-in Manager.
 
 ## Preparing an application for AccUnit

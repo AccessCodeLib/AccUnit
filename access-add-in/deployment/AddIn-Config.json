@@ -1,0 +1,24 @@
+{
+    "Procedures": [
+        {
+            "Name": "ImportAccUnitFilesFromFolder",
+            "Parameters": [ "..\\lib" ]
+        },
+        {
+            "Name": "ImportAppIconFile",
+            "Parameters": [ "..\\..\\access-add-in\\resources\\ACLib.ico" ]
+        }
+    ],
+    "DatabaseProperties": [
+        {
+            "Name": "StartUpForm",
+            "Type": 10,
+            "Value": "InstallAddInForm"
+        },
+        {
+            "Name": "AddInPrepareProcedure",
+            "Type": 10,
+            "Value": "CheckAccUnitTypeLibFile"
+        }
+    ]
+}
