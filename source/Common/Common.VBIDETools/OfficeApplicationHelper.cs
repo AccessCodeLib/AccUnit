@@ -116,7 +116,7 @@ namespace AccessCodeLib.Common.VBIDETools
 
         protected VBProject FindVbProjectEqualsFullName(string fullName)
         {
-            return VBE.VBProjects.Cast<VBProject>().First(vbProject => VbProjectMatchWithFullName(vbProject, fullName));
+            return VBE.VBProjects.Cast<VBProject>().FirstOrDefault(vbProject => VbProjectMatchWithFullName(vbProject, fullName));
         }
 
         private IOfficeApplicationInvokeStrings _officeApplcationInvokeStrings;
