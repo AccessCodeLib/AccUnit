@@ -206,6 +206,7 @@
     <Compile Include="Integration\TestMessageBox.cs" />
     <Compile Include="Integration\TestRow.cs" />
     <Compile Include="Integration\TestRowGenerator.cs" />
+    <Compile Include="Integration\TestRowGeneratorCode.cs" />
     <Compile Include="Integration\JUnitXmlTestResultReporter.cs" />
     <Compile Include="Integration\JUnitXmlWriter.cs" />
     <Compile Include="Integration\TestSummaryFormatter.cs" />

@@ -4,10 +4,8 @@ using AccessCodeLib.Common.Tools.Logging;
 using AccessCodeLib.Common.VBIDETools;
 using Microsoft.Vbe.Interop;
 using System;
-using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 
 namespace AccessCodeLib.AccUnit
@@ -85,6 +83,25 @@ namespace AccessCodeLib.AccUnit
             return row;
         }
 
+        private sealed class CompiledClassRowCode
+        {
+            public string SourceCode { get; set; }
+            public TestRowGeneratorCode RowCode { get; set; }
+        }
+
+        // Compiling runs vbc.exe (~0.3 s), so the rows of a test class are compiled once and reused
+        // as long as the source code of the class does not change.
+        private static readonly Dictionary<string, CompiledClassRowCode> CompiledClassRowCodeCache =
+            new Dictionary<string, CompiledClassRowCode>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Clear at the start of a test run: row values can contain constants of other modules.
+        /// </summary>
+        public static void ClearCompiledRowCode()
+        {
+            CompiledClassRowCodeCache.Clear();
+        }
+
         public ITestRow[] GetTestRows(string methodName)
         {
             using (new BlockLogger())
@@ -92,6 +109,14 @@ namespace AccessCodeLib.AccUnit
                 using (var m = new CodeModuleContainer(ActiveVBProject))
                 {
                     var codeModuleReader = m.GetCodeModulReader(TestName);
+                    var classRowCode = GetCompiledClassRowCode(codeModuleReader);
+                    if (classRowCode != null)
+                    {
+                        return CollectRows(classRowCode, methodName);
+                    }
+
+                    // The rows of the class could not be compiled together: compile only this procedure,
+                    // so that a compile error refers to it and the other procedures still get their rows.
                     var procHeader = codeModuleReader.GetProcedureHeader(methodName);
                     return GetRowsFromProcHeader(procHeader, methodName);
                 }
@@ -102,13 +127,67 @@ namespace AccessCodeLib.AccUnit
         {
             using (new BlockLogger())
             {
-                _rowCollection = new Queue<ITestRow>();
                 var testParams = GetRowTestParamStrings(procheader, procname);
-                Logger.Log("next step: RunTestRowGeneratorCode");
-                RunTestRowGeneratorCode(testParams, this);
-                Logger.Log(string.Format("Rows erfasst: {0}", _rowCollection.Count));
-                return _rowCollection.ToArray();
+                var rowCodeByProcedure = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                if (testParams.Length > 0)
+                {
+                    rowCodeByProcedure.Add(procname, GetTestRowLines(testParams));
+                }
+                return CollectRows(TestRowGeneratorCode.Compile(rowCodeByProcedure), procname);
             }
+        }
+
+        private TestRowGeneratorCode GetCompiledClassRowCode(CodeModuleReader codeModuleReader)
+        {
+            var sourceCode = codeModuleReader.SourceCode;
+            if (!CompiledClassRowCodeCache.TryGetValue(TestName, out var compiled) || compiled.SourceCode != sourceCode)
+            {
+                compiled = new CompiledClassRowCode
+                {
+                    SourceCode = sourceCode,
+                    RowCode = TryCompileClassRowCode(codeModuleReader)
+                };
+                CompiledClassRowCodeCache[TestName] = compiled;
+            }
+            return compiled.RowCode;
+        }
+
+        private TestRowGeneratorCode TryCompileClassRowCode(CodeModuleReader codeModuleReader)
+        {
+            using (new BlockLogger(TestName))
+            {
+                var rowCodeByProcedure = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var member in codeModuleReader.Members.FindAll(member => member.ProcKind == vbext_ProcKind.vbext_pk_Proc))
+                {
+                    var procHeader = codeModuleReader.GetProcedureHeader(member.Name, member.ProcKind);
+                    var testParams = GetRowTestParamStrings(procHeader, member.Name);
+                    if (testParams.Length > 0)
+                    {
+                        rowCodeByProcedure.Add(member.Name, GetTestRowLines(testParams));
+                    }
+                }
+
+                try
+                {
+                    return TestRowGeneratorCode.Compile(rowCodeByProcedure);
+                }
+                catch (CouldNotCompileDynamicTestRowGeneratorException ex)
+                {
+                    Logger.Log(ex);
+                    return null;
+                }
+            }
+        }
+
+        private ITestRow[] CollectRows(TestRowGeneratorCode rowCode, string procedureName)
+        {
+            _rowCollection = new Queue<ITestRow>();
+            if (rowCode.ContainsProcedure(procedureName))
+            {
+                rowCode.InsertTestData(procedureName, this);
+            }
+            Logger.Log(string.Format("Rows erfasst: {0}", _rowCollection.Count));
+            return _rowCollection.ToArray();
         }
 
         // ReSharper disable ReturnTypeCanBeEnumerable.Local
@@ -236,63 +315,6 @@ namespace AccessCodeLib.AccUnit
 
             return value != null ? value.ToString() : paramstring;
 
-        }
-
-        private static object CreateTestRowGenerator(string testparamstring)
-        {
-            var sourcecode = GetTestRowGeneratorSource(testparamstring);
-            using (var bcp = new Microsoft.VisualBasic.VBCodeProvider())
-            {
-                var cp = new CompilerParameters();
-                var results = bcp.CompileAssemblyFromSource(cp, sourcecode);
-                EnsureCouldCompile(results);
-                return results.CompiledAssembly.CreateInstance("DynamicTestRowGenerator");
-            }
-
-        }
-
-        private static void EnsureCouldCompile(CompilerResults results)
-        {
-            if (results.Errors.HasErrors)
-            {
-                throw new CouldNotCompileDynamicTestRowGeneratorException(results);
-            }
-        }
-
-        private static string GetTestRowGeneratorSource(string rowtestcode)
-        {
-            return @"
-Imports System
-Imports System.Reflection
-Public class DynamicTestRowGenerator
-  Public Sub InsertTestData(TestManager As Object)
-      " + rowtestcode + @"
-  End Sub
-End Class";
-        }
-
-        private static void RunTestRowGeneratorCode(IEnumerable<string> testparams, TestRowGenerator host)
-        {
-            using (new BlockLogger())
-            {
-                var testRowLines = GetTestRowLines(testparams);
-                //Logger.Log(testRowLines);
-                var rowGenerator = CreateTestRowGenerator(testRowLines);
-                //Logger.Log(rowGenerator.ToString());
-                InvokeInsertTestDataProvidingInnerException(rowGenerator, host);
-            }
-        }
-
-        private static void InvokeInsertTestDataProvidingInnerException(object rowGenerator, TestRowGenerator host)
-        {
-            try
-            {
-                rowGenerator.GetType().GetMethod("InsertTestData").Invoke(rowGenerator, new object[] { host });
-            }
-            catch (TargetInvocationException xcp)
-            {
-                throw xcp.InnerException;
-            }
         }
 
         private static string GetTestRowLines(IEnumerable<string> testparams)

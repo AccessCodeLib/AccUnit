@@ -19,6 +19,7 @@ namespace AccessCodeLib.AccUnit
         {
             using (new BlockLogger())
             {
+                TestRowGenerator.ClearCompiledRowCode();
                 _applicationHelper = applicationHelper;
                 _testBuilder = testBuilder;
                 _summaryFormatter = testSummaryFormatter;
@@ -468,6 +469,7 @@ namespace AccessCodeLib.AccUnit
             // clear Memberinfo (maybe source code changed)
             //RaiseTraceMessage("Reset: _testCaseInfos");
             _testCaseInfos.Clear();
+            TestRowGenerator.ClearCompiledRowCode();
 
             if ((mode & ResetMode.RemoveTests) == ResetMode.RemoveTests)
             {
