@@ -80,10 +80,12 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
             {
                 Interfaces.IVBATestSuite vbaTestSuite;
                 var accUnitFactory = new Interop.AccUnitFactory();
-                if (applicationHelper is AccessApplicationHelper)
+                if (applicationHelper is AccessApplicationHelper accessApplicationHelper)
                 {
                     Logger.Log("Access application");
-                    vbaTestSuite = accUnitFactory.AccessTestSuite(applicationHelper);
+                    // typed as IAccessApplicationHelper, otherwise the overload with object hostApplication
+                    // is chosen, which wraps the helper itself as if it were the Access application
+                    vbaTestSuite = accUnitFactory.AccessTestSuite(accessApplicationHelper);
                 }
                 else
                 {

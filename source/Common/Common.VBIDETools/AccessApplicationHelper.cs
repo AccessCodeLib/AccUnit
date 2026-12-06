@@ -53,25 +53,18 @@ namespace AccessCodeLib.Common.VBIDETools
         {
             using (new BlockLogger())
             {
-                var activeVBProject = VBE.ActiveVBProject;
+                // No fallback to VBE.ActiveVBProject: it can be a loaded library (e.g. a locked add-in),
+                // and running tests in the wrong project is worse than a clear error.
+                var currentDbName = FileTools.ConvertPathToUNC(CurrentDb.Name);
 
-                string currentDbName;
-                try
+                var activeVBProject = VBE.ActiveVBProject;
+                if (VbProjectMatchWithFullName(activeVBProject, currentDbName))
                 {
-                    currentDbName = FileTools.ConvertPathToUNC(CurrentDb.Name);
-                }
-                catch (Exception ex)
-                {
-                    Logger.Log(ex);
                     return activeVBProject;
                 }
 
-                if (!VbProjectMatchWithFullName(activeVBProject, currentDbName))
-                {
-                    activeVBProject = FindVbProjectEqualsFullName(currentDbName);
-                }
-                return activeVBProject;
-
+                return FindVbProjectEqualsFullName(currentDbName)
+                    ?? throw new InvalidOperationException($"The VBA project of the open database was not found: {currentDbName}");
             }
         }
 
