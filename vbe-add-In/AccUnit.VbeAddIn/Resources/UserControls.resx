@@ -161,8 +161,8 @@ Please select the members for which tests should be created.</value>
     <value>Remove AccUnit test environment</value>
   </data>
   <data name="RemoveEnvironmentMessageBoxText" xml:space="preserve">
-    <value>- Export and remove all tests
-- remove references (AccUnit, SimplyVBUnit)
+    <value>- Export and remove all test classes and test-related modules
+- Remove the AccUnit factory modules and the reference to AccUnit
 
 Remove environment?</value>
   </data>

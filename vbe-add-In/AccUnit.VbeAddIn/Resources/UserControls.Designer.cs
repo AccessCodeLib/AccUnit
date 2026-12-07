@@ -188,8 +188,8 @@ namespace AccessCodeLib.AccUnit.VbeAddIn.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to - Export and remove all tests
-        ///- remove references (AccUnit, SimplyVBUnit)
+        ///   Looks up a localized string similar to - Export and remove all test classes and test-related modules
+        ///- Remove the AccUnit factory modules and the reference to AccUnit
         ///
         ///Remove environment?.
         /// </summary>
