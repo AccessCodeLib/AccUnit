@@ -505,6 +505,10 @@ namespace AccessCodeLib.AccUnit
 
             RaiseTraceMessage(_summaryFormatter.GetTestSummaryText(Summary));
             RaiseTestSuiteFinished(Summary);
+
+            // A coverage tracker belongs to one coverage run only. Detach it after the reporters
+            // have written the report, so following runs of a shared test suite are not tracked.
+            CodeCoverageTracker = null;
             return this;
         }
 
