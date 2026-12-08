@@ -19,6 +19,7 @@ namespace AccessCodeLib.AccUnit
         {
             using (new BlockLogger())
             {
+                TestRowGenerator.ClearCompiledRowCode();
                 _applicationHelper = applicationHelper;
                 _testBuilder = testBuilder;
                 _summaryFormatter = testSummaryFormatter;
@@ -468,6 +469,7 @@ namespace AccessCodeLib.AccUnit
             // clear Memberinfo (maybe source code changed)
             //RaiseTraceMessage("Reset: _testCaseInfos");
             _testCaseInfos.Clear();
+            TestRowGenerator.ClearCompiledRowCode();
 
             if ((mode & ResetMode.RemoveTests) == ResetMode.RemoveTests)
             {
@@ -503,6 +505,10 @@ namespace AccessCodeLib.AccUnit
 
             RaiseTraceMessage(_summaryFormatter.GetTestSummaryText(Summary));
             RaiseTestSuiteFinished(Summary);
+
+            // A coverage tracker belongs to one coverage run only. Detach it after the reporters
+            // have written the report, so following runs of a shared test suite are not tracked.
+            CodeCoverageTracker = null;
             return this;
         }
 

@@ -12,6 +12,7 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
         private readonly LoggerBoxControl _loggerControl;
 
         private INotifyingTestResultCollector _testResultCollector;
+        private ICodeCoverageTracker _codeCoverageTracker;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -100,7 +101,11 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
 
         private void TestResultCollector_TestSuiteFinished(ITestSummary summary)
         {
-            //
+            if (_codeCoverageTracker != null)
+            {
+                LogStringToTextBox(_codeCoverageTracker.GetReport());
+                _codeCoverageTracker = null;
+            }
         }
 
         private void TestResultCollector_TestSuiteReset(ResetMode resetmode, ref bool cancel)
@@ -108,8 +113,9 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
             ClearLogMessages();
         }
 
-        private void TestResultCollector_TestTraceMessage(string message, ICodeCoverageTracker CodeCoverageTracker)
+        private void TestResultCollector_TestTraceMessage(string message, ICodeCoverageTracker codeCoverageTracker)
         {
+            _codeCoverageTracker = codeCoverageTracker;
             LogStringToTextBox(message);
         }
     }

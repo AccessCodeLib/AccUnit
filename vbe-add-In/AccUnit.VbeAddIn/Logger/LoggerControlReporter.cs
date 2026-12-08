@@ -11,6 +11,7 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
         private readonly LoggerControl _loggerControl;
 
         private INotifyingTestResultCollector _testResultCollector;
+        private ICodeCoverageTracker _codeCoverageTracker;
 
         public LoggerControlReporter(VbeUserControl<LoggerControl> vbeUserControl)
         {
@@ -43,6 +44,7 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
         private void InitEventHandler()
         {
             _testResultCollector.TestSuiteStarted += TestResultCollector_TestSuiteStarted;
+            _testResultCollector.TestSuiteFinished += TestResultCollector_TestSuiteFinished;
             _testResultCollector.TestSuiteReset += TestResultCollector_TestSuiteReset;
             _testResultCollector.TestTraceMessage += TestResultCollector_TestTraceMessage;
         }
@@ -64,14 +66,24 @@ namespace AccessCodeLib.AccUnit.VbeAddIn
 
         }
 
+        private void TestResultCollector_TestSuiteFinished(ITestSummary summary)
+        {
+            if (_codeCoverageTracker != null)
+            {
+                LogStringToTextBox(_codeCoverageTracker.GetReport());
+                _codeCoverageTracker = null;
+            }
+        }
+
         private void TestResultCollector_TestSuiteReset(ResetMode resetmode, ref bool cancel)
         {
             ClearTextBox();
             LogStringToTextBox("TestSuite reset");
         }
 
-        private void TestResultCollector_TestTraceMessage(string message, ICodeCoverageTracker CodeCoverageTracker)
+        private void TestResultCollector_TestTraceMessage(string message, ICodeCoverageTracker codeCoverageTracker)
         {
+            _codeCoverageTracker = codeCoverageTracker;
             message = message.Replace("***\r\n", "\r\n\t... ");
             LogStringToTextBox(message);
         }

@@ -1,6 +1,9 @@
 ﻿using AccessCodeLib.Common.Tools.Logging;
 using Microsoft.Vbe.Interop;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace AccessCodeLib.Common.VBIDETools.Integration
 {
@@ -35,27 +38,48 @@ namespace AccessCodeLib.Common.VBIDETools.Integration
         {
             using (new BlockLogger())
             {
-                var activeVbProject = vbe.ActiveVBProject;
-                if (activeVbProject != null)
+                // Not only the active project: it can be a locked library (e.g. an .accde add-in) whose
+                // references cannot be read. All projects of one VBE belong to the same host application.
+                var hostReferenceNameReaders = vbe.VBProjects.Cast<VBProject>()
+                                                  .Select(vbProject => (Func<string>)(() => GetHostReferenceName(vbProject)));
+                var progID = FindProgIdFromFirstReadableProject(hostReferenceNameReaders);
+                if (progID != null)
                 {
-                    try
-                    {
-                        var progID = $"{activeVbProject.References.Item(2).Name}.Application";
-                        // is this a stable statement?
-                        Logger.Log($"Found ProgID in the active project's references: \"{progID}\".");
-                        return progID;
-                    }
-                    catch (NullReferenceException ex)
-                    {
-                        Logger.Log(ex);
-                        return FindApplicationProgIdFromVbeMenu(vbe);
-                    }
+                    Logger.Log($"Found ProgID in the project references: \"{progID}\".");
+                    return progID;
                 }
-                else
-                {
-                    return FindApplicationProgIdFromVbeMenu(vbe);
-                }
+                return FindApplicationProgIdFromVbeMenu(vbe);
             }
+        }
+
+        private static string GetHostReferenceName(VBProject vbProject)
+        {
+            // the 2nd reference of a VBA project is the host application's object library
+            return vbProject.References.Item(2).Name;
+        }
+
+        /// <summary>
+        /// Returns the ProgID from the first project whose host reference can be read, or null.
+        /// </summary>
+        public static string FindProgIdFromFirstReadableProject(IEnumerable<Func<string>> hostReferenceNameReaders)
+        {
+            foreach (var readHostReferenceName in hostReferenceNameReaders)
+            {
+                string hostReferenceName;
+                try
+                {
+                    hostReferenceName = readHostReferenceName();
+                }
+                catch (Exception ex) when (ex is COMException || ex is NullReferenceException)
+                {
+                    Logger.Log(ex);
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(hostReferenceName))
+                    return $"{hostReferenceName}.Application";
+            }
+            return null;
         }
 
         private static string FindApplicationProgIdFromVbeMenu(VBE vbe)
