@@ -81,5 +81,52 @@ namespace AccessCodeLib.AccUnit.Assertions.Tests
 
             Assert.That(result.Match, Is.EqualTo(expectedResult), result.Text);
         }
+
+        [Test]
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        [TestCase(null, false)]
+        public void TrueTest(object actual, bool expectedResult)
+        {
+            AssertInteropConstraint(actual, new AccUnit.Interop.ConstraintBuilder().True, expectedResult);
+        }
+
+        [Test]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(null, false)]
+        public void FalseTest(object actual, bool expectedResult)
+        {
+            AssertInteropConstraint(actual, new AccUnit.Interop.ConstraintBuilder().False, expectedResult);
+        }
+
+        [Test]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void NotTrueTest(object actual, bool expectedResult)
+        {
+            AssertInteropConstraint(actual, new AccUnit.Interop.ConstraintBuilder().Not.True, expectedResult);
+        }
+
+        [Test]
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public void NotFalseTest(object actual, bool expectedResult)
+        {
+            AssertInteropConstraint(actual, new AccUnit.Interop.ConstraintBuilder().Not.False, expectedResult);
+        }
+
+        private static void AssertInteropConstraint(object actual, AccUnit.Interop.IConstraintBuilder constraint, bool expectedResult)
+        {
+            var testCollector = new InteropTestCollector();
+            var assert = new AccUnit.Interop.Assert
+            {
+                MatchResultCollector = testCollector
+            };
+            assert.That(actual, constraint);
+            var result = testCollector.Result;
+
+            Assert.That(result.Match, Is.EqualTo(expectedResult), result.Text);
+        }
     }
 }

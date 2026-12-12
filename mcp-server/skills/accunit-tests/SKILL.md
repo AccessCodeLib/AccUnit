@@ -59,6 +59,7 @@ Notes on running:
   expectation to the current behavior unless the developer agrees.
 - One behavior per test; Arrange - Act - Assert.
 - Assertions: `Assert.That Actual, Iz.EqualTo(Expected)` (also `Iz.Empty`, `Iz.Null`, ...).
+  `Iz.True`/`Iz.False` do not exist up to AccUnit 0.11.1 (run-time error 438); there use `Assert.IsTrue`/`Assert.IsFalse`.
   Expected error: `Assert.Throws <ErrNumber>` before the call that raises it, with the VBA error number
   as seen in `Err.Number` (e.g. `Assert.Throws 457`).
 - Names: `MethodUnderTest_StateUnderTest_ExpectedBehaviour` is recommended; leave out parts that add nothing
