@@ -30,6 +30,9 @@ namespace AccessCodeLib.AccUnit.Interop
 
         new IConstraintBuilder Not { get; }
         IConstraintBuilder IsNot { get; }
+
+        IConstraintBuilder True { get; }
+        IConstraintBuilder False { get; }
     }
 
     [ComVisible(true)]
@@ -145,6 +148,22 @@ namespace AccessCodeLib.AccUnit.Interop
             get
             {
                 return (IConstraintBuilder)base.Not;
+            }
+        }
+
+        public IConstraintBuilder True
+        {
+            get
+            {
+                return EqualTo(true);
+            }
+        }
+
+        public IConstraintBuilder False
+        {
+            get
+            {
+                return EqualTo(false);
             }
         }
     }

@@ -123,7 +123,7 @@ End Function
 '     LongPtr
 '
 '---------------------------------------------------------------------------------------
-Public Function GetFooterSection(ByVal Hwnd As Long) As LongPtr
+Public Function GetFooterSection(ByVal Hwnd As LongPtr) As LongPtr
    Dim h As LongPtr
    'Determine first "OFormsub" child window of the form (fhwnd), starting after the detail area.
    h = GetDetailSection(Hwnd)
