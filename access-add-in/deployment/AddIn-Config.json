@@ -18,7 +18,7 @@
         {
             "Name": "AddInPrepareProcedure",
             "Type": 10,
-            "Value": "CheckAccUnitTypeLibFile"
+            "Value": "PrepareInstalledAddIn"
         }
     ]
 }

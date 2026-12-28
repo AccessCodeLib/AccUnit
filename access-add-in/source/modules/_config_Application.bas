@@ -19,7 +19,7 @@ Option Compare Text
 Option Explicit
 
 'Version number
-Private Const APPLICATION_VERSION As String = "0.11.0200.261228"
+Private Const APPLICATION_VERSION As String = "0.11.0300.261228"
 
 Private Const APPLICATION_NAME As String = "ACLib AccUnit Loader"
 Private Const APPLICATION_FULLNAME As String = "Access Code Library - AccUnit Loader"
@@ -30,8 +30,8 @@ Public Const ACCUNIT_DLL_FILE As String = "AccUnit.dll"
 
 Private Const APPLICATION_STARTFORMNAME As String = "AccUnitLoaderForm"
 
-' Run by the add-in installer in the installed add-in file (sets the AccUnit.tlb reference)
-Private Const ADDIN_PREPARE_PROCEDURE As String = "CheckAccUnitTypeLibFile"
+' Run by the add-in installer in the installed add-in file (updates the AccUnit files, sets the AccUnit.tlb reference)
+Private Const ADDIN_PREPARE_PROCEDURE As String = "PrepareInstalledAddIn"
 
 Private m_Extensions As Object 'ApplicationHandler_ExtensionCollection
 

@@ -19,6 +19,48 @@ Public Property Get DefaultAccUnitLibFolder() As String
    DefaultAccUnitLibFolder = FilePath & "lib"
 End Property
 
+' Run by the add-in installer in the installed add-in file (see ADDIN_PREPARE_PROCEDURE).
+' The type library can only be replaced here, before the reference is set.
+Public Sub PrepareInstalledAddIn()
+
+   Dim ErrorMessage As String
+
+   If Not TryUpdateOutdatedAccUnitFiles(ErrorMessage) Then
+      ' MsgBox instead of Err.Raise: the installer does not handle errors of this procedure
+      VBA.MsgBox ErrorMessage, vbExclamation, CurrentApplication.ApplicationName
+   End If
+
+   CheckAccUnitTypeLibFile
+
+End Sub
+
+' Replaces the AccUnit files in the configured folder if AccUnit.dll is older than the stored version.
+Private Function TryUpdateOutdatedAccUnitFiles(ByRef ErrorMessage As String) As Boolean
+
+   Dim LibPath As String
+
+   LibPath = GetAccUnitLibPath(True)
+
+On Error GoTo HandleErr
+   If IsAccUnitDllOutdated(LibPath & ACCUNIT_DLL_FILE) Then
+      AccUnitLoaderConfigProcedures.ExportAccUnitFiles
+   End If
+   TryUpdateOutdatedAccUnitFiles = True
+
+   Exit Function
+
+HandleErr:
+   ErrorMessage = "The AccUnit files in '" & LibPath & "' could not be updated (" & Err.Description & ")." & vbNewLine & _
+                  "Please close all other Access windows and install the add-in again."
+
+End Function
+
+Private Function IsAccUnitDllOutdated(ByVal AccUnitDllFilePath As String) As Boolean
+   If FileTools.FileExists(AccUnitDllFilePath) Then
+      IsAccUnitDllOutdated = Not CheckAccUnitDllVersion(AccUnitDllFilePath)
+   End If
+End Function
+
 Public Sub CheckAccUnitTypeLibFile(Optional ByVal VBProjectRef As VBProject = Nothing, _
                                    Optional ByRef ReferenceFixed As Boolean, _
                                    Optional ByRef ReferenceFixedMessage As String)
@@ -49,8 +91,7 @@ On Error GoTo 0
    End If
 
    If ExportFile Then
-      FileFixed = True
-      ExportTlbFile LibFile
+      FileFixed = TryExportTlbFile(LibFile)
    End If
 
 On Error Resume Next
@@ -92,6 +133,26 @@ On Error GoTo 0
 
 ErrMissingPath:
    Resume Next
+
+End Function
+
+' An existing file is locked while it is referenced. It is still usable, so this must not stop the caller.
+Private Function TryExportTlbFile(ByVal LibFile As String) As Boolean
+
+   Dim UsableFileExists As Boolean
+
+   UsableFileExists = FileTools.FileExists(LibFile)
+
+On Error GoTo HandleErr
+   ExportTlbFile LibFile
+   TryExportTlbFile = True
+
+   Exit Function
+
+HandleErr:
+   If Not UsableFileExists Then
+      Err.Raise Err.Number, Err.Source, Err.Description, Err.HelpFile, Err.HelpContext
+   End If
 
 End Function
 
